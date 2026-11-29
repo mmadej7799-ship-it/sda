@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091F2C">
+<title>Sztafeta Claude: tablica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../quiz/quiz.css">
+<link rel="stylesheet" href="sztafeta.css">
+</head>
+<body>
+<div class="ekran">
+  <header>
+    <div class="znak-sz"><span class="kwadrat"></span><span>Sztafeta Claude</span></div>
+    <div class="prawo"><span id="kod-naglowek" class="wskazowka"></span><span id="status" class="status">Rozłączono</span></div>
+  </header>
+  <main id="widok"></main>
+  <footer id="stopka" class="ukryte">
+    <div class="grupa">
+      <button class="przycisk" id="btn-zegar">Start etapu (25 min)</button>
+      <button class="przycisk drugi" id="btn-reset">Nowy etap: zeruj zegar</button>
+      <button class="przycisk granat" id="btn-zwrot">Zwrot akcji!</button>
+    </div>
+    <div class="grupa">
+      <span class="wskazowka">Spacja: start / pauza zegara</span>
+      <button class="przycisk drugi" id="btn-csv">Pobierz wyniki (CSV)</button>
+      <button class="przycisk drugi" id="btn-koniec">Zakończ tablicę</button>
+    </div>
+  </footer>
+</div>
+<script src="../quiz/lib/mqtt.min.js"></script>
+<script src="../quiz/lib/qrcode.js"></script>
+<script src="../quiz/wspolne.js"></script>
+<script src="wspolne-sztafeta.js"></script>
+<script src="tablica.js"></script>
+</body>
+</html>
