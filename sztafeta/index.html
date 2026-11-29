@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091F2C">
+<title>Sztafeta Claude</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../quiz/quiz.css">
+<link rel="stylesheet" href="sztafeta.css">
+</head>
+<body>
+<div class="tel">
+  <header>
+    <div class="znak-sz"><span class="kwadrat"></span><span>Sztafeta Claude</span></div>
+    <span id="status" class="status ukryte">Łączenie…</span>
+  </header>
+  <main id="widok"></main>
+  <p class="wskazowka" style="text-align:center;margin:18px 0 0">Prowadzący? <a href="tablica.html" style="color:var(--granat)">Otwórz tablicę na rzutnik</a></p>
+</div>
+<script src="../quiz/lib/mqtt.min.js"></script>
+<script src="../quiz/wspolne.js"></script>
+<script src="wspolne-sztafeta.js"></script>
+<script src="grupa.js"></script>
+</body>
+</html>

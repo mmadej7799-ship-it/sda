@@ -1,0 +1,60 @@
+/* Sztafeta Claude: barwy brandbooka PCK (czerwień #E41F13, granat #091F2C) na bazie stylów quizu */
+:root { --karmazyn: #E41F13; --karmazyn-ciemny: #B8170E; --granat: #091F2C; --tekst: #091F2C; --tlo: #F3F3F3; --linia: #E6E6E6; }
+.znak-sz { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .02em; color: var(--granat); }
+.znak-sz .kwadrat { width: 18px; height: 18px; background: var(--karmazyn); display: inline-block; }
+.tel textarea, .tel input { width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 2px solid var(--linia); border-radius: 12px; background: #fff; color: var(--tekst); }
+.tel textarea { resize: vertical; }
+.tel .przycisk.drugi { margin-top: 10px; font-size: 16px; padding: 12px; }
+.grupy-wybor { display: grid; gap: 10px; margin-top: 10px; }
+.grupy-wybor .przycisk { text-align: left; margin: 0; }
+.grupy-wybor strong { display: block; font-size: 18px; }
+.grupy-wybor span { font-size: 14px; font-weight: 400; color: #55626B; }
+.gl-grupa { font-size: 14px; color: #55626B; font-weight: 600; margin-bottom: 10px; }
+.pasek { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; }
+.pasek span { height: 38px; border-radius: 8px; background: var(--tlo); display: grid; place-items: center; font-weight: 800; color: #9aa3ab; box-shadow: inset 0 0 0 1px var(--linia); }
+.pasek span.teraz { box-shadow: inset 0 0 0 3px var(--karmazyn); color: var(--karmazyn); }
+.komunikat { margin-top: 12px; font-weight: 600; min-height: 1em; }
+.komunikat.ok { color: #1E8E5A; }
+.komunikat.zle { color: var(--karmazyn); }
+.zwrot-tel { background: #FDECEA; border-left: 5px solid var(--karmazyn); padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; }
+.galeria { display: flex; flex-direction: column; gap: 6px; }
+.galeria a { color: var(--granat); background: #fff; padding: 8px 10px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; display: flex; gap: 8px; align-items: center; word-break: break-word; box-shadow: inset 0 0 0 1px var(--linia); }
+.znaczek { width: 24px; height: 24px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 13px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+
+/* ---------- tablica (rzutnik) ---------- */
+.tablica { display: grid; grid-template-columns: 1fr minmax(260px, 24%); gap: 28px; flex: 1; }
+.tor-lista { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+.tor { display: grid; grid-template-columns: minmax(170px, 19%) 1fr 54px; gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 12px 14px; }
+.tor-nazwa strong { display: block; font-size: clamp(18px, 1.6vw, 26px); }
+.tor-nazwa span { font-size: clamp(11px, .85vw, 14px); color: #55626B; }
+.odcinki { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.odcinek { border-radius: 10px; background: var(--tlo); padding: 8px 10px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; color: #9aa3ab; box-shadow: inset 0 0 0 1px var(--linia); transition: background .4s; }
+.odcinek b { font-size: clamp(16px, 1.4vw, 22px); }
+.odcinek span { font-size: clamp(11px, .9vw, 14px); font-weight: 600; }
+.odcinek i { font-style: normal; font-size: 12px; opacity: .85; }
+.odcinek.zrobione { animation: wjazd .5s ease-out; }
+.odcinek.teraz { box-shadow: inset 0 0 0 3px var(--karmazyn); color: var(--karmazyn); animation: puls 1.6s infinite; }
+@keyframes puls { 50% { box-shadow: inset 0 0 0 3px rgba(228,31,19,.25); } }
+.tor-meta { font-size: 28px; font-weight: 800; text-align: center; color: var(--granat); }
+.bok { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bok h3 { margin: 6px 0 0; }
+.zegar-etapu { background: var(--granat); color: #fff; border-radius: 14px; padding: 14px 18px; }
+.zegar-etapu div { font-size: 14px; opacity: .8; }
+.zegar-etapu strong { font-size: clamp(40px, 4vw, 68px); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.zegar-etapu.po-czasie { background: var(--karmazyn); }
+.qr-maly { background: #fff; border-radius: 14px; padding: 10px; display: flex; gap: 10px; align-items: center; cursor: zoom-in; }
+.qr-maly svg { width: 96px; height: 96px; flex: none; }
+.qr-maly span { font-size: 13px; color: #55626B; word-break: break-all; }
+.qr-duzy { position: fixed; inset: 0; background: rgba(9,31,44,.85); display: grid; place-items: center; z-index: 20; cursor: zoom-out; }
+.qr-duzy .karta { text-align: center; max-width: min(80vh, 90vw); }
+.qr-duzy svg { width: 100%; height: auto; }
+.baner { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 15; background: var(--karmazyn); color: #fff; border-radius: 22px; padding: 30px 44px; font-size: clamp(26px, 3vw, 48px); font-weight: 800; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: wjazd .4s ease-out; max-width: 80vw; }
+.baner small { display: block; font-size: .5em; text-transform: uppercase; letter-spacing: .1em; opacity: .85; }
+.baner.zwrot { top: auto; bottom: 90px; transform: translateX(-50%); font-size: clamp(20px, 2vw, 32px); }
+@keyframes wjazd { from { opacity: 0; transform: translateY(8px); } }
+.baner.zwrot, .baner.meta { animation: none; }
+@media (max-width: 900px) { .tablica { grid-template-columns: 1fr; } .tor { grid-template-columns: 1fr; } }
+.zwrot-pasek { background: var(--karmazyn); color: #fff; border-radius: 14px; padding: 14px 22px; margin-bottom: 14px; font-size: clamp(18px, 1.8vw, 28px); font-weight: 800; animation: puls-tlo 2s infinite; }
+.zwrot-pasek small { text-transform: uppercase; letter-spacing: .1em; font-size: .6em; opacity: .85; margin-right: 10px; }
+@keyframes puls-tlo { 50% { background: var(--karmazyn-ciemny); } }
+.ekran > main { min-width: 0; }
