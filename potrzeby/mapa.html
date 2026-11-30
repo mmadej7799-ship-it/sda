@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091F2C">
+<title>Mapa potrzeb AI: rzutnik</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../quiz/quiz.css">
+<link rel="stylesheet" href="potrzeby.css">
+</head>
+<body>
+<div class="ekran">
+  <header>
+    <div class="znak-sz"><span class="kwadrat"></span><span>Mapa potrzeb AI · PCK</span></div>
+    <div class="prawo"><span id="kod-naglowek" class="wskazowka"></span><span id="status" class="status">Rozłączono</span></div>
+  </header>
+  <main id="widok"></main>
+  <footer id="stopka" class="ukryte">
+    <div class="grupa">
+      <button class="przycisk granat" id="btn-link">Kopiuj link dla pracowników</button>
+      <button class="przycisk" id="btn-ai">Przygotuj dla AI</button>
+      <button class="przycisk drugi" id="btn-csv">Pobierz CSV</button>
+      <button class="przycisk drugi" id="btn-txt">Pobierz dla AI (.txt)</button>
+    </div>
+    <div class="grupa">
+      <span class="wskazowka">Najedź na karteczkę, aby ją usunąć</span>
+      <button class="przycisk drugi" id="btn-koniec">Zamknij mapę</button>
+    </div>
+  </footer>
+</div>
+<script src="../quiz/lib/mqtt.min.js"></script>
+<script src="../quiz/lib/qrcode.js"></script>
+<script src="../quiz/wspolne.js"></script>
+<script src="wspolne-potrzeby.js"></script>
+<script src="mapa.js"></script>
+</body>
+</html>
