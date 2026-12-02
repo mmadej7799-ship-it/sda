@@ -89,6 +89,13 @@
   window.DASIE = {
     SERWERY: SERWERY, testowy: testowy, polacz: polacz, polaczZZapasowymi: polaczZZapasowymi,
     tematy: tematy, losowyId: losowyId, czytaj: czytaj, zapisz: zapisz, usun: usun, esc: esc,
-    LITERY: ['A', 'B', 'C', 'D']
+    LITERY: ['A', 'B', 'C', 'D'],
+    KLUCZ_TABLICY: 'dasie-tablica-druzyn',
+    PKT_ZA_MIEJSCE: [10, 7, 5, 3, 2, 1],
+    // zespoły w trybie drużynowym (nazwa i kolor)
+    ZESPOLY: [
+      { nazwa: 'Orły', kolor: '#2B5876' }, { nazwa: 'Sowy', kolor: '#4D7C0F' }, { nazwa: 'Lisy', kolor: '#B45309' },
+      { nazwa: 'Wilki', kolor: '#6B4C9A' }, { nazwa: 'Bobry', kolor: '#0F766E' }, { nazwa: 'Żubry', kolor: '#9F1239' }
+    ]
   };
 })();

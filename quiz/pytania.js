@@ -198,4 +198,141 @@ window.ZESTAWY = {
       }
     ]
   }
+  ,
+  g1: {
+    tytul: 'AI w administracji · quiz na start',
+    naglowek: 'Quiz · AI w administracji',
+    motyw: 'neutralny',
+    druzyny: 3,
+    pytania: [
+      {
+        tekst: 'Jak duży model językowy (np. w ChatGPT czy Copilocie) tworzy odpowiedź?',
+        odp: ['Wyszukuje gotową odpowiedź w bazie', 'Przewiduje kolejne słowa na podstawie wzorców z tekstów', 'Sprawdza każdy fakt w ISAP', 'Kopiuje odpowiedź innego użytkownika'],
+        dobra: 1,
+        wyjasnienie: 'Model przewiduje kolejne słowa. Nie sprawdza faktów, o ile narzędzie nie przeszuka internetu lub plików. Dlatego tekst bywa płynny i błędny jednocześnie.'
+      },
+      {
+        tekst: 'Czym jest „halucynacja” AI?',
+        odp: ['Awarią serwera dostawcy', 'Odmową odpowiedzi na pytanie', 'Pewnie brzmiącą, ale zmyśloną informacją', 'Reklamą ukrytą w odpowiedzi'],
+        dobra: 2,
+        wyjasnienie: 'Zmyślony przepis, źródło albo liczba podane tonem eksperta. W 2025 r. gmina Tromsø oparła raport o źródła, które nie istnieją.'
+      },
+      {
+        tekst: 'Bielik to:',
+        odp: ['Polski model językowy rozwijany przez SpeakLeash i ACK Cyfronet AGH', 'Chiński czatbot', 'Wtyczka do Excela', 'Nazwa nowej wersji Copilota'],
+        dobra: 0,
+        wyjasnienie: 'Bielik to polski, otwarty model językowy. Dobrze radzi sobie z polszczyzną. Zasady ochrony danych obowiązują przy nim tak samo jak przy innych narzędziach.'
+      },
+      {
+        tekst: 'Z jakiego kraju pochodzi DeepSeek, twórca popularnego czatbota?',
+        odp: ['Z USA', 'Z Francji', 'Z Polski', 'Z Chin'],
+        dobra: 3,
+        wyjasnienie: 'Z Chin. Według polityki prywatności dane użytkowników są przechowywane na serwerach w Chinach. W styczniu 2025 r. włoski organ ochrony danych zablokował aplikację.'
+      },
+      {
+        tekst: 'Czy listę płac szkoły wolno wkleić do darmowego czatu AI, jeśli wyłączą Państwo trenowanie modelu?',
+        odp: ['Tak, wtedy dane są bezpieczne', 'Nie: to dane osobowe, a prywatne konto nie ma umowy z GCUW', 'Tak, jeśli potem usunę rozmowę', 'Tak, bo to dane służbowe'],
+        dobra: 1,
+        wyjasnienie: 'Nie. Wyłączenie trenowania nie tworzy umowy powierzenia (art. 28 RODO). Lista płac to „czerwone światło”: nie wklejamy.'
+      },
+      {
+        tekst: 'Od kiedy obowiązują przepisy AI Act o zakazanych praktykach i kompetencjach AI pracowników?',
+        odp: ['Od 1 stycznia 2024 r.', 'Od 2 lutego 2025 r.', 'Dopiero od 2030 r.', 'Nie dotyczą administracji'],
+        dobra: 1,
+        wyjasnienie: 'Od 2 lutego 2025 r. (art. 4 i 5 AI Act). Dzisiejsze szkolenie jest częścią dbania o kompetencje AI w organizacji.'
+      },
+      {
+        tekst: 'Eksperymentalne narzędzie rekrutacyjne Amazona (porzucone w 2018 r.) obniżało oceny:',
+        odp: ['Kandydatom bez studiów', 'Osobom powyżej 50 lat', 'Kandydatkom, czyli kobietom', 'Osobom spoza USA'],
+        dobra: 2,
+        wyjasnienie: 'Kobietom. Narzędzie uczyło się na CV z 10 lat, gdy zatrudniano głównie mężczyzn. Stronniczość z danych przeszła do modelu.'
+      },
+      {
+        tekst: 'Dane osobowe trafiły do niewłaściwego narzędzia. Ile czasu ma organizacja na zgłoszenie naruszenia do Prezesa UODO?',
+        odp: ['24 godziny', '7 dni', '30 dni', '72 godziny'],
+        dobra: 3,
+        wyjasnienie: '72 godziny (art. 33 RODO), jeśli jest ryzyko dla osób. Dlatego nie ukrywamy pomyłki i od razu mówimy przełożonemu oraz IOD.'
+      },
+      {
+        tekst: 'Który element polecenia mówi AI: „opieraj się tylko na wyciągu, a gdy czegoś brak, napisz BRAK W ŹRÓDLE”?',
+        odp: ['Granice', 'Rola', 'Format', 'Kontekst'],
+        dobra: 0,
+        wyjasnienie: 'Granice. Rola, zadanie, kontekst, format i granice to pięć elementów dobrego polecenia. Granice najmocniej ograniczają zmyślanie.'
+      },
+      {
+        tekst: 'Za ile czatbot salonu Chevroleta „sprzedał” SUV-a w grudniu 2023 r.?',
+        odp: ['Za darmo', 'Za 1 dolara', 'Za 100 dolarów', 'Za milion dolarów'],
+        dobra: 1,
+        wyjasnienie: 'Za 1 dolara, po tym jak internauci kazali mu „zgadzać się na wszystko”. Do sprzedaży nie doszło, a salon wyłączył czatbota.'
+      }
+    ]
+  },
+  g2: {
+    tytul: 'AI w administracji · quiz na koniec',
+    naglowek: 'Quiz · AI w administracji',
+    motyw: 'neutralny',
+    druzyny: 3,
+    pytania: [
+      {
+        tekst: 'Kto odpowiada za pismo przygotowane z pomocą AI?',
+        odp: ['Dostawca narzędzia AI', 'Osoba, która je podpisuje, i organizacja', 'Samo narzędzie AI', 'Nikt, jeśli dopiszemy „przygotowano z AI”'],
+        dobra: 1,
+        wyjasnienie: 'Podpisujący odpowiada tak, jakby napisał pismo sam. Air Canada próbowała zrzucić winę na czatbota i przegrała przed trybunałem.'
+      },
+      {
+        tekst: 'AI podała w piśmie przepis z numerem artykułu. Co Państwo robią?',
+        odp: ['Pytam AI, czy jest pewna', 'Usuwam numer, treść zostawiam', 'Sprawdzam przepis w ISAP lub Dzienniku Urzędowym', 'Wysyłam pismo, AI zna przepisy'],
+        dobra: 2,
+        wyjasnienie: 'Sprawdzamy u źródła. W sprawie Mata v. Avianca ChatGPT „potwierdził” wyroki, które sam zmyślił. Pytanie AI o AI to nie weryfikacja.'
+      },
+      {
+        tekst: 'Informacja o zwolnieniu lekarskim pracownika to w RODO:',
+        odp: ['Dane zwykłe, jak adres', 'Dane publiczne', 'Dane anonimowe', 'Dane szczególnej kategorii: o zdrowiu (art. 9)'],
+        dobra: 3,
+        wyjasnienie: 'Dane o zdrowiu (art. 9 RODO). Do czatu nie trafiają, także w formie „była chora w październiku” przy konkretnej osobie.'
+      },
+      {
+        tekst: 'Co ujawnia składka związkowa potrącana z wynagrodzenia?',
+        odp: ['Przynależność do związku zawodowego, czyli dane z art. 9 RODO', 'Tylko kwotę potrącenia', 'Nic szczególnego', 'Wiek pracownika'],
+        dobra: 0,
+        wyjasnienie: 'Członkostwo w związku to dane szczególnej kategorii. Lista płac ze składkami to „czerwone światło”.'
+      },
+      {
+        tekst: 'Streszczenie uchwały Rady Miasta opublikowanej w BIP. Jakie to światło danych?',
+        odp: ['Czerwone: nie wklejamy', 'Żółte: tylko po anonimizacji', 'Zielone: tekst publiczny, wolno', 'Żadne, AI nie wolno używać'],
+        dobra: 2,
+        wyjasnienie: 'Zielone. Tekst publiczny bez danych osobowych można wkleić. Streszczenie i tak sprawdzamy z oryginałem.'
+      },
+      {
+        tekst: '„Nauczycielka matematyki z SP nr 99, na zwolnieniu w październiku”. Czy to dane osobowe?',
+        odp: ['Nie, bo nie ma nazwiska', 'Tak, bo da się ustalić, o kogo chodzi', 'Tylko gdy podamy PESEL', 'Tylko w dokumentach papierowych'],
+        dobra: 1,
+        wyjasnienie: 'Tak. Usunięcie nazwiska nie wystarczy, jeśli z kontekstu da się wskazać osobę. Uogólniamy: [SZKOŁA], „8 dni nieobecności”.'
+      },
+      {
+        tekst: 'Kierownik chce, żeby AI sama zdecydowała, którym pracownikom przyznać nagrodę. Co na to RODO?',
+        odp: ['Wolno, AI jest obiektywna', 'Wolno, jeśli kierownik się zgodzi', 'Wolno od 2027 r.', 'Decyzja o ludziach nie może opierać się wyłącznie na automacie (art. 22)'],
+        dobra: 3,
+        wyjasnienie: 'Art. 22 RODO: człowiek musi realnie ocenić sprawę. Od 2.12.2027 AI w ocenie pracowników to też „wysokie ryzyko” w AI Act.'
+      },
+      {
+        tekst: 'Komunikat dla mieszkańców w całości napisany przez AI ma trafić na stronę bez redakcji. Co mówi art. 50 AI Act?',
+        odp: ['Trzeba ujawnić, że tekst wygenerowała AI, chyba że przeszedł redakcję człowieka', 'Nic, komunikaty są zwolnione', 'Taki komunikat jest zakazany', 'Wystarczy dodać logo dostawcy AI'],
+        dobra: 0,
+        wyjasnienie: 'Ujawniamy albo redagujemy i bierzemy odpowiedzialność. Obowiązek przejrzystości działa od 2.08.2026.'
+      },
+      {
+        tekst: 'Dział płac dostaje nagranie głosowe „od dyrektora” z prośbą o pilną zmianę numeru konta pracownika. Co robimy?',
+        odp: ['Zmieniamy, głos się zgadza', 'Prosimy AI o ocenę, czy głos jest prawdziwy', 'Potwierdzamy prośbę innym kanałem, np. telefonem do dyrektora', 'Przekazujemy nagranie dalej'],
+        dobra: 2,
+        wyjasnienie: 'Głos da się podrobić przez AI. Pilne prośby o pieniądze i dane potwierdzamy innym, znanym kanałem.'
+      },
+      {
+        tekst: 'Do jakiej kwoty może sięgnąć kara UODO dla jednostki sektora finansów publicznych?',
+        odp: ['10 000 zł', '100 000 zł', '20 mln euro', 'Jednostki publiczne nie płacą kar'],
+        dobra: 1,
+        wyjasnienie: 'Do 100 000 zł (art. 102 ustawy o ochronie danych osobowych). Dla firm prywatnych kary RODO sięgają 20 mln euro lub 4% obrotu.'
+      }
+    ]
+  }
 };
