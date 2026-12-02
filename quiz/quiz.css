@@ -233,3 +233,6 @@ img.ikona { object-fit: contain; }
 .najlepsi .ikona { width: 30px; height: 30px; margin: 0 4px 0 10px; }
 .rzad-male { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .tel .rzad-male .przycisk { width: auto; padding: 10px 16px; font-size: 15px; margin-top: 6px; }
+.zespoly-tel .ikona { width: 44px; height: 44px; margin: -6px 4px; }
+.zesp-nazwa .ikona { width: 26px; height: 26px; margin: -4px 6px -4px 0; }
+.plakietka .ikona { width: 22px; height: 22px; margin: -3px 5px -3px 0; }

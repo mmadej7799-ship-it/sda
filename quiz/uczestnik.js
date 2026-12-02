@@ -52,6 +52,7 @@
   }
 
   function etyk(z) { return z.pelna || 'Zespół ' + z.nazwa; }
+  function ikZ(z) { return z && z.ik != null ? I.svg(z.ik) : ''; }
 
   function zapamietanyZespol(n) {
     var z = D.czytaj(KLUCZ_ZESP);
@@ -63,7 +64,7 @@
     widok.innerHTML = '<div class="karta"><h1>Wybierz swój zespół</h1>' +
       '<p>Punkty zespołu to średnia punktów jego osób plus premie zespołowe.</p>' +
       '<div class="zespoly-tel">' + ZESP.slice(0, n).map(function (z, i) {
-        return '<button class="odp-tel" data-i="' + i + '" style="background:' + z.kolor + '"><span class="lit">' + (i + 1) + '</span><span>' + esc(etyk(z)) + '</span></button>';
+        return '<button class="odp-tel" data-i="' + i + '" style="background:' + z.kolor + '"><span class="lit">' + (i + 1) + '</span>' + ikZ(z) + '<span>' + esc(etyk(z)) + '</span></button>';
       }).join('') + '</div></div>';
     widok.querySelectorAll('.zespoly-tel button').forEach(function (b) {
       b.onclick = function () { wybierzZespol(+b.getAttribute('data-i'), n); };
@@ -189,7 +190,7 @@
       }
       stan = m;
       ZESP = Array.isArray(m.zesp) && m.zesp.length >= 1 ? m.zesp.map(function (x) {
-        return { nazwa: String(x[0]).slice(0, 30), pelna: String(x[0]).slice(0, 30), kolor: /^#[0-9a-f]{6}$/i.test(x[1]) ? x[1] : '#091F2C' };
+        return { nazwa: String(x[0]).slice(0, 30), pelna: String(x[0]).slice(0, 30), kolor: /^#[0-9a-f]{6}$/i.test(x[1]) ? x[1] : '#091F2C', ik: typeof x[2] === 'number' && x[2] >= 0 && x[2] < 100 ? x[2] | 0 : null };
       }) : D.ZESPOLY;
       ustawMotyw(m.motyw, m.naglowek);
       if (m.druzyny > 0 && (U.druzyna == null || U.druzyna >= m.druzyny)) {
@@ -227,7 +228,7 @@
       return ekranZespolu(s.druzyny);
     }
     var mojZesp = s.druzyny > 0 && U.druzyna != null ? ZESP[U.druzyna] : null;
-    var plakietka = mojZesp ? '<span class="plakietka" style="background:' + mojZesp.kolor + '">' + esc(etyk(mojZesp)) + '</span>' : '';
+    var plakietka = mojZesp ? '<span class="plakietka" style="background:' + mojZesp.kolor + '">' + ikZ(mojZesp) + esc(etyk(mojZesp)) + '</span>' : '';
     switch (s.faza) {
       case 'zamkniety':
         widok.innerHTML = '<div class="srodek"><div class="duzy-symbol">👋</div><h1>Quiz zakończony</h1><p>Dziękujemy za udział!</p></div>';
@@ -278,7 +279,7 @@
     if (!(s.druzyny > 0) || U.druzyna == null || !s.zespoly) return '';
     var z = s.zespoly.filter(function (x) { return x[0] === U.druzyna; })[0];
     if (!z) return '';
-    return '<p class="wynik-zesp"><span class="plakietka" style="background:' + ZESP[z[0]].kolor + '">' + esc(etyk(ZESP[z[0]])) + '</span> ' +
+    return '<p class="wynik-zesp"><span class="plakietka" style="background:' + ZESP[z[0]].kolor + '">' + ikZ(ZESP[z[0]]) + esc(etyk(ZESP[z[0]])) + '</span> ' +
       z[3] + '. miejsce · ' + z[1] + ' pkt</p>';
   }
 

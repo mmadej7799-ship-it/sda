@@ -1,8 +1,16 @@
 // Pytania do quizu DASIE. Każde pytanie: tekst, 4 odpowiedzi (A, B, C, D),
 // numer poprawnej (0 = A, 1 = B, 2 = C, 3 = D) i krótkie wyjaśnienie na ekran.
 // Aby zmienić pytanie, popraw tekst między cudzysłowami i zapisz plik.
+// 6 grup PCK: te same kolory i buźki co na tablicy grup PCK (maskotki 45, 8, 28, 16, 19, 23).
+var GRUPY_PCK = [
+  { nazwa: 'Grupa 1', pelna: 'Grupa 1', kolor: '#E41F13', ik: 45 }, { nazwa: 'Grupa 2', pelna: 'Grupa 2', kolor: '#091F2C', ik: 8 },
+  { nazwa: 'Grupa 3', pelna: 'Grupa 3', kolor: '#0F7C8C', ik: 28 }, { nazwa: 'Grupa 4', pelna: 'Grupa 4', kolor: '#C77700', ik: 16 },
+  { nazwa: 'Grupa 5', pelna: 'Grupa 5', kolor: '#6B3FA0', ik: 19 }, { nazwa: 'Grupa 6', pelna: 'Grupa 6', kolor: '#2E7D32', ik: 23 }
+];
 window.ZESTAWY = {
   w1: {
+    zespoly: GRUPY_PCK,
+    druzyny: 6,
     tytul: 'Warsztat 1 · Microsoft Copilot Chat',
     pytania: [
       {
@@ -68,6 +76,7 @@ window.ZESTAWY = {
     ]
   },
   w2: {
+    zespoly: GRUPY_PCK,
     tytul: 'Warsztat 2 · Claude i Claude Code',
     pytania: [
       {
@@ -134,6 +143,7 @@ window.ZESTAWY = {
   }
   ,
   w3: {
+    zespoly: GRUPY_PCK,
     tytul: 'Quiz wiedzy · prawo, słowniczek, ankieta, Copilot, AI',
     pytania: [
       {
@@ -340,11 +350,7 @@ window.ZESTAWY = {
     tytul: 'Sztafeta Claude · test końcowy',
     druzyny: 6,
     // grają te same grupy co w sztafecie; punkty za podium dopisuje się na tablicy grup PCK
-    zespoly: [
-      { nazwa: 'Grupa 1', pelna: 'Grupa 1', kolor: '#E41F13' }, { nazwa: 'Grupa 2', pelna: 'Grupa 2', kolor: '#091F2C' },
-      { nazwa: 'Grupa 3', pelna: 'Grupa 3', kolor: '#0F7C8C' }, { nazwa: 'Grupa 4', pelna: 'Grupa 4', kolor: '#C77700' },
-      { nazwa: 'Grupa 5', pelna: 'Grupa 5', kolor: '#6B3FA0' }, { nazwa: 'Grupa 6', pelna: 'Grupa 6', kolor: '#2E7D32' }
-    ],
+    zespoly: GRUPY_PCK,
     pktPodium: [20, 15, 10, 5, 5, 5],
     pytania: [
       {
