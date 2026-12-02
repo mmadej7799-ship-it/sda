@@ -23,6 +23,7 @@ Punkty: 500 za dobrą odpowiedź plus do 500 za szybkość.
 - `g1` (quiz na start) i `g2` (quiz na koniec): warsztat „AI w administracji publicznej” (wygląd neutralny, 3 zespoły domyślnie).
 - `s1` (Sztafeta Claude · test końcowy): 10 pytań po sztafecie PCK; 6 zespołów „Grupa 1–6” w kolorach tablicy PCK, na końcu lista punktów za podium (20/15/10, pozostałe po 5) do dopisania na tablicy grup. Zestaw może mieć własne `zespoly` i `pktPodium`.
 - Zestawy PCK (bez wyglądu neutralnego) losują buźki 3D PCK z `buzki/` (50 obrazków); zestawy neutralne (g1, g2) zostają przy ikonkach SVG.
+- Zestawy PCK mają 6 grup `GRUPY_PCK` (pytania.js) ze stałymi buźkami jak na tablicy grup PCK (45, 8, 28, 16, 19, 23). Gdy na tablicy zmieni się maskotka, popraw `ik` w GRUPY_PCK. Zestaw w1 domyślnie gra w 6 grupach.
 - Link prosto do zestawu: `prowadzacy.html?zestaw=g1`.
 
 ## Zespoły i tablica drużyn
