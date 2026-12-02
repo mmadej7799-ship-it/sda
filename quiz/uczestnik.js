@@ -20,8 +20,16 @@
   var zmieniamZespol = false;
   var KLUCZ_IKONA = 'dasie-quiz-ikona';
   var I = window.IKONY;
-  var ikona = D.czytaj(KLUCZ_IKONA);
-  if (typeof ikona !== 'number' || !(ikona >= 0 && ikona < I.liczba)) { ikona = I.losuj(); D.zapisz(KLUCZ_IKONA, ikona); }
+  var ikona = null;
+  // zestawy PCK: buźki 3D; zestawy neutralne: ikonki SVG (każde z osobno zapamiętanym wyborem)
+  function trybIkon(buzki) {
+    if (ikona !== null && I.buzki === buzki) return;
+    I.tryb(buzki);
+    KLUCZ_IKONA = buzki ? 'dasie-quiz-buzka' : 'dasie-quiz-ikona';
+    ikona = D.czytaj(KLUCZ_IKONA);
+    if (typeof ikona !== 'number' || !(ikona >= 0 && ikona < I.liczba)) { ikona = I.losuj(); D.zapisz(KLUCZ_IKONA, ikona); }
+  }
+  trybIkon(params.get('t') !== 'n');
   function htmlIkony(duza) {
     return '<div class="ikona-moja' + (duza ? ' duza' : '') + '">' + I.svg(ikona) + '<span>' + esc(I.nazwa(ikona)) + '</span></div>';
   }
@@ -29,6 +37,7 @@
 
   function ustawMotyw(motyw, naglowek) {
     document.body.classList.toggle('neutralny', motyw === 'neutralny');
+    trybIkon(motyw !== 'neutralny');
     if (naglowek) { $('marka').textContent = naglowek; document.title = naglowek; }
     else if (motyw === 'neutralny') { $('marka').textContent = 'Quiz na żywo'; document.title = 'Quiz na żywo'; }
   }
