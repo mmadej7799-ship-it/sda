@@ -42,6 +42,8 @@
     rysuj();
   }
 
+  function etyk(z) { return z.pelna || 'Zespół ' + z.nazwa; }
+
   function zapamietanyZespol(n) {
     var z = D.czytaj(KLUCZ_ZESP);
     if (z && z.n === n && z.dzien === new Date().toDateString() && z.i >= 0 && z.i < n) return z.i;
@@ -52,7 +54,7 @@
     widok.innerHTML = '<div class="karta"><h1>Wybierz swój zespół</h1>' +
       '<p>Punkty zespołu to średnia punktów jego osób plus premie zespołowe.</p>' +
       '<div class="zespoly-tel">' + ZESP.slice(0, n).map(function (z, i) {
-        return '<button class="odp-tel" data-i="' + i + '" style="background:' + z.kolor + '"><span class="lit">' + (i + 1) + '</span><span>Zespół ' + esc(z.nazwa) + '</span></button>';
+        return '<button class="odp-tel" data-i="' + i + '" style="background:' + z.kolor + '"><span class="lit">' + (i + 1) + '</span><span>' + esc(etyk(z)) + '</span></button>';
       }).join('') + '</div></div>';
     widok.querySelectorAll('.zespoly-tel button').forEach(function (b) {
       b.onclick = function () { wybierzZespol(+b.getAttribute('data-i'), n); };
@@ -177,6 +179,9 @@
         oczekujacyGlos = null; dolaczony = false; wyslijPowitanie();
       }
       stan = m;
+      ZESP = Array.isArray(m.zesp) && m.zesp.length >= 1 ? m.zesp.map(function (x) {
+        return { nazwa: String(x[0]).slice(0, 30), pelna: String(x[0]).slice(0, 30), kolor: /^#[0-9a-f]{6}$/i.test(x[1]) ? x[1] : '#091F2C' };
+      }) : D.ZESPOLY;
       ustawMotyw(m.motyw, m.naglowek);
       if (m.druzyny > 0 && (U.druzyna == null || U.druzyna >= m.druzyny)) {
         var zap = zapamietanyZespol(m.druzyny);
@@ -213,7 +218,7 @@
       return ekranZespolu(s.druzyny);
     }
     var mojZesp = s.druzyny > 0 && U.druzyna != null ? ZESP[U.druzyna] : null;
-    var plakietka = mojZesp ? '<span class="plakietka" style="background:' + mojZesp.kolor + '">Zespół ' + esc(mojZesp.nazwa) + '</span>' : '';
+    var plakietka = mojZesp ? '<span class="plakietka" style="background:' + mojZesp.kolor + '">' + esc(etyk(mojZesp)) + '</span>' : '';
     switch (s.faza) {
       case 'zamkniety':
         widok.innerHTML = '<div class="srodek"><div class="duzy-symbol">👋</div><h1>Quiz zakończony</h1><p>Dziękujemy za udział!</p></div>';
@@ -264,7 +269,7 @@
     if (!(s.druzyny > 0) || U.druzyna == null || !s.zespoly) return '';
     var z = s.zespoly.filter(function (x) { return x[0] === U.druzyna; })[0];
     if (!z) return '';
-    return '<p class="wynik-zesp"><span class="plakietka" style="background:' + ZESP[z[0]].kolor + '">Zespół ' + esc(ZESP[z[0]].nazwa) + '</span> ' +
+    return '<p class="wynik-zesp"><span class="plakietka" style="background:' + ZESP[z[0]].kolor + '">' + esc(etyk(ZESP[z[0]])) + '</span> ' +
       z[3] + '. miejsce · ' + z[1] + ' pkt</p>';
   }
 

@@ -20,13 +20,15 @@
   // wygląd zależny od zestawu (PCK albo neutralny)
   function ustawMotyw(klucz) {
     var z = window.ZESTAWY[klucz] || {};
+    ZESP = z.zespoly || D.ZESPOLY; // zestaw może mieć własne zespoły (np. grupy PCK)
     document.body.classList.toggle('neutralny', z.motyw === 'neutralny');
     $('marka').textContent = z.naglowek || 'Quiz DASIE · PCK';
     document.title = (z.naglowek || 'Quiz DASIE') + ' · prowadzący';
   }
   function maDruzyny() { return S && S.druzyny > 0; }
   function ik(pid) { var i = (S.ikony || {})[pid]; return i == null ? '' : window.IKONY.svg(i); }
-  function nazwaZesp(i) { return 'Zespół ' + ZESP[i].nazwa; }
+  function nazwaZesp(i) { return ZESP[i].pelna || 'Zespół ' + ZESP[i].nazwa; }
+  function pktPodium() { return S && zestaw().pktPodium; }
   var potwierdzKoniec = false;
 
   function zestaw() { return window.ZESTAWY[S.zestaw]; }
@@ -79,6 +81,7 @@
       otwarte: S.faza === 'pytanie' && S.otwarte,
       druzyny: S.druzyny || 0, motyw: zestaw().motyw || '', naglowek: zestaw().naglowek || ''
     };
+    if (zestaw().zespoly) msg.zesp = zestaw().zespoly.map(function (z) { return [z.pelna || z.nazwa, z.kolor]; });
     if (p && S.faza !== 'koniec') { msg.tekst = p.tekst; msg.odp = p.odp; }
     if (S.faza === 'pytanie' && S.otwarte && S.czas) msg.zostalo = Math.max(0, Math.round((S.koniecCzasu - teraz()) / 1000));
     if (odkryte && p) { msg.dobra = p.dobra; msg.wyjasnienie = p.wyjasnienie; }
@@ -241,7 +244,7 @@
         else { S.faza = 'koniec'; zapiszStan(); publikujStan(); rysuj(); }
         break;
       case 'koniec':
-        if (maDruzyny()) przeniesDoTablicy();
+        if (maDruzyny() && !pktPodium()) przeniesDoTablicy();
         break;
     }
   }
@@ -336,7 +339,7 @@
     $('btn-wykres').textContent = 'Wykres na żywo: ' + (S.pokazWykres ? 'wł.' : 'wył.');
     glowny.classList.remove('ukryte');
     $('podpowiedz').classList.toggle('ukryte', S.faza === 'koniec');
-    $('link-tablica').classList.toggle('ukryte', !maDruzyny());
+    $('link-tablica').classList.toggle('ukryte', !maDruzyny() || !!pktPodium());
     switch (S.faza) {
       case 'poczekalnia':
         glowny.textContent = 'Zacznij quiz ▶';
@@ -353,7 +356,7 @@
         glowny.textContent = S.nr + 1 < ilePytan() ? 'Następne pytanie ▶' : 'Wyniki końcowe ▶';
         rysujRanking(); break;
       case 'koniec':
-        glowny.classList.toggle('ukryte', !maDruzyny());
+        glowny.classList.toggle('ukryte', !maDruzyny() || !!pktPodium());
         glowny.textContent = S.przeniesione ? 'Przeniesione ✓ · otwórz tablicę drużyn' : 'Przenieś do tablicy drużyn ▶';
         drugi.textContent = 'Pobierz wyniki (CSV)';
         drugi.classList.remove('ukryte');
@@ -562,6 +565,10 @@
       (maDruzyny() && najlepsi.length ? '<p class="najlepsi">Najwięcej punktów indywidualnie: ' + najlepsi.map(function (x) {
         return ik(x.pid) + '<strong>' + esc(x.imie) + '</strong> (' + x.pkt + ')';
       }).join(', ') + '</p>' : '') +
+      (maDruzyny() && pktPodium() ? '<div class="podsumowanie"><h3>Punkty na tablicę grup: dopisz ręcznie</h3><table>' +
+        rankingZespolow().filter(function (z) { return z.ile && pktPodium()[z.miejsce - 1]; }).map(function (z) {
+          return '<tr><td>' + z.miejsce + '. miejsce · ' + esc(nazwaZesp(z.i)) + '</td><td class="proc">+' + pktPodium()[z.miejsce - 1] + ' pkt</td></tr>';
+        }).join('') + '</table></div>' : '') +
       '<div class="podsumowanie"><h3>Jak poszło w poszczególnych pytaniach</h3><table>' +
       statystyki().map(function (s, i) {
         return '<tr><td>' + (i + 1) + '. ' + esc(s.p.tekst) + '</td><td class="proc">' +
