@@ -17,6 +17,22 @@ Odświeżenie strony nie kasuje quizu: na ekranie startowym pojawi się „Wznó
 
 Punkty: 500 za dobrą odpowiedź plus do 500 za szybkość.
 
+## Zestawy
+
+- `w1`, `w2`, `w3`: szkolenia PCK (wygląd PCK).
+- `g1` (quiz na start) i `g2` (quiz na koniec): warsztat „AI w administracji publicznej” (wygląd neutralny, 3 zespoły domyślnie).
+- Link prosto do zestawu: `prowadzacy.html?zestaw=g1`.
+
+## Zespoły i tablica drużyn
+
+- Na ekranie startowym „Podział na zespoły”: bez podziału albo 3–6 zespołów (Orły, Sowy, Lisy, Wilki, Bobry, Żubry). Uczestnik wybiera zespół na telefonie; telefon pamięta wybór do końca dnia.
+- Punkty zespołu = średnia punktów osób + premia +200 za każde pytanie, na które co najmniej 3/4 zespołu odpowie dobrze.
+- Na końcu quizu „Przenieś do tablicy drużyn” dopisuje punkty za miejsca (10, 7, 5, 3, 2, 1) do `tablica.html`. Tam prowadzący dopisuje punkty za pracę z AI w ćwiczeniach. Tablica zapisuje się w przeglądarce komputera prowadzącego.
+
+## Ikonki
+
+Każdy uczestnik dostaje losową ikonkę z 40 (rysowane w SVG w `ikony.js`) i może wylosować inną.
+
 ## Zmiana pytań
 
 Pytania są w pliku `pytania.js`. Każde ma treść, cztery odpowiedzi, numer poprawnej (0 = A, 1 = B, 2 = C, 3 = D) i wyjaśnienie wyświetlane po odsłonięciu.

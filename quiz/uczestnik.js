@@ -15,6 +15,49 @@
   var oczekujacyGlos = null; // { nr, odp }
 
   function zapisz() { D.zapisz(KLUCZ, U); }
+  var KLUCZ_ZESP = 'dasie-quiz-zespol'; // zespół pamiętany między quizami tego dnia
+  var ZESP = D.ZESPOLY;
+  var zmieniamZespol = false;
+  var KLUCZ_IKONA = 'dasie-quiz-ikona';
+  var I = window.IKONY;
+  var ikona = D.czytaj(KLUCZ_IKONA);
+  if (typeof ikona !== 'number' || !(ikona >= 0 && ikona < I.liczba)) { ikona = I.losuj(); D.zapisz(KLUCZ_IKONA, ikona); }
+  function htmlIkony(duza) {
+    return '<div class="ikona-moja' + (duza ? ' duza' : '') + '">' + I.svg(ikona) + '<span>' + esc(I.nazwa(ikona)) + '</span></div>';
+  }
+  function losujIkone() { ikona = I.losuj(ikona); D.zapisz(KLUCZ_IKONA, ikona); }
+
+  function ustawMotyw(motyw, naglowek) {
+    document.body.classList.toggle('neutralny', motyw === 'neutralny');
+    if (naglowek) { $('marka').textContent = naglowek; document.title = naglowek; }
+    else if (motyw === 'neutralny') { $('marka').textContent = 'Quiz na żywo'; document.title = 'Quiz na żywo'; }
+  }
+  if (params.get('t') === 'n') ustawMotyw('neutralny');
+
+  function wybierzZespol(i, n) {
+    U.druzyna = i; zapisz();
+    D.zapisz(KLUCZ_ZESP, { i: i, n: n, dzien: new Date().toDateString() });
+    zmieniamZespol = false;
+    dolaczony = false; wyslijPowitanie();
+    rysuj();
+  }
+
+  function zapamietanyZespol(n) {
+    var z = D.czytaj(KLUCZ_ZESP);
+    if (z && z.n === n && z.dzien === new Date().toDateString() && z.i >= 0 && z.i < n) return z.i;
+    return null;
+  }
+
+  function ekranZespolu(n) {
+    widok.innerHTML = '<div class="karta"><h1>Wybierz swój zespół</h1>' +
+      '<p>Punkty zespołu to średnia punktów jego osób plus premie zespołowe.</p>' +
+      '<div class="zespoly-tel">' + ZESP.slice(0, n).map(function (z, i) {
+        return '<button class="odp-tel" data-i="' + i + '" style="background:' + z.kolor + '"><span class="lit">' + (i + 1) + '</span><span>Zespół ' + esc(z.nazwa) + '</span></button>';
+      }).join('') + '</div></div>';
+    widok.querySelectorAll('.zespoly-tel button').forEach(function (b) {
+      b.onclick = function () { wybierzZespol(+b.getAttribute('data-i'), n); };
+    });
+  }
 
   function ustawStatus(tekst, klasa) {
     var s = $('status');
@@ -51,7 +94,10 @@
       '<p>Może być imię albo pseudonim. Nie podawaj nazwiska.</p>' +
       '<label for="imie">Pseudonim</label>' +
       '<input id="imie" maxlength="24" autocomplete="nickname" placeholder="np. Ania z Krakowa" value="' + esc(U.imie || '') + '">' +
+      '<label>Twoja ikonka</label><div id="ikona-box">' + htmlIkony(true) + '</div>' +
+      '<button class="przycisk drugi" id="losuj" style="margin-top:8px;padding:10px;font-size:16px">🎲 Wylosuj inną</button>' +
       '<button class="przycisk" id="wejdz">Dołączam</button></div>';
+    $('losuj').onclick = function () { losujIkone(); $('ikona-box').innerHTML = htmlIkony(true); };
     var pole = $('imie');
     pole.focus();
     function ok() {
@@ -98,6 +144,8 @@
 
   function wiadomosc(dodatki) {
     var m = { pid: U.pid, imie: U.imie };
+    if (U.druzyna != null) m.druzyna = U.druzyna;
+    m.ik = ikona;
     if (U.sesja) m.sesja = U.sesja;
     for (var k in dodatki) m[k] = dodatki[k];
     return JSON.stringify(m);
@@ -129,6 +177,11 @@
         oczekujacyGlos = null; dolaczony = false; wyslijPowitanie();
       }
       stan = m;
+      ustawMotyw(m.motyw, m.naglowek);
+      if (m.druzyny > 0 && (U.druzyna == null || U.druzyna >= m.druzyny)) {
+        var zap = zapamietanyZespol(m.druzyny);
+        if (zap != null) { U.druzyna = zap; zapisz(); dolaczony = false; wyslijPowitanie(); }
+      }
       rysuj();
       return;
     }
@@ -156,15 +209,25 @@
     if (!stan) return;
     var s = stan, nr = s.nr, moja = U.odp ? U.odp[nr] : undefined;
     var potw = (U.potw || {})[nr];
+    if (s.faza !== 'zamkniety' && s.druzyny > 0 && (U.druzyna == null || U.druzyna >= s.druzyny || (zmieniamZespol && s.faza === 'poczekalnia'))) {
+      return ekranZespolu(s.druzyny);
+    }
+    var mojZesp = s.druzyny > 0 && U.druzyna != null ? ZESP[U.druzyna] : null;
+    var plakietka = mojZesp ? '<span class="plakietka" style="background:' + mojZesp.kolor + '">Zespół ' + esc(mojZesp.nazwa) + '</span>' : '';
     switch (s.faza) {
       case 'zamkniety':
         widok.innerHTML = '<div class="srodek"><div class="duzy-symbol">👋</div><h1>Quiz zakończony</h1><p>Dziękujemy za udział!</p></div>';
         break;
       case 'poczekalnia':
-        widok.innerHTML = '<div class="srodek"><div class="duzy-symbol">' + (dolaczony ? '✅' : '⏳') + '</div>' +
+        widok.innerHTML = '<div class="srodek">' + (dolaczony ? htmlIkony(true) : '<div class="duzy-symbol">⏳</div>') +
           '<h1>' + (dolaczony ? 'Jesteś w grze, ' + esc(U.imie) + '!' : 'Dołączam<span class="kropki"></span>') + '</h1>' +
+          (plakietka ? '<p>' + plakietka + '</p>' : '') +
           '<p>Patrz na ekran. Za chwilę pierwsze pytanie.</p>' +
-          '<p class="pkt">' + esc(s.tytul || '') + '</p></div>';
+          '<p class="pkt">' + esc(s.tytul || '') + '</p>' +
+          '<div class="rzad-male">' + (dolaczony ? '<button class="przycisk drugi" id="inna-ik">🎲 Inna ikonka</button>' : '') +
+          (mojZesp ? '<button class="przycisk drugi" id="zmien-zesp">Zmień zespół</button>' : '') + '</div></div>';
+        if ($('zmien-zesp')) $('zmien-zesp').onclick = function () { zmieniamZespol = true; rysuj(); };
+        if ($('inna-ik')) $('inna-ik').onclick = function () { losujIkone(); dolaczony = false; wyslijPowitanie(); rysuj(); };
         break;
       case 'pytanie':
         if (moja !== undefined && potw !== 'za-pozno') {
@@ -186,15 +249,23 @@
         break;
       case 'odpowiedz':
       case 'ranking':
-        widok.innerHTML = ekranWyniku(s, potw === 'ok' ? moja : undefined, moja !== undefined && potw !== 'ok');
+        widok.innerHTML = ekranWyniku(s, potw === 'ok' ? moja : undefined, moja !== undefined && potw !== 'ok') + zespolWynik(s);
         break;
       case 'koniec':
         var w = (s.wyniki || {})[U.pid];
         widok.innerHTML = '<div class="srodek"><div class="duzy-symbol">🏁</div><h1>Koniec quizu!</h1>' +
           (w ? '<div class="wynik-tel">' + w[2] + '. miejsce</div><p class="pkt">z ' + s.wyniki._n + ' osób · ' + w[0] + ' pkt</p>' : '') +
-          '<p>Dziękujemy za udział. Spójrz na podium na ekranie.</p></div>';
+          zespolWynik(s) + '<p>Dziękujemy za udział. Spójrz na podium na ekranie.</p></div>';
         break;
     }
+  }
+
+  function zespolWynik(s) {
+    if (!(s.druzyny > 0) || U.druzyna == null || !s.zespoly) return '';
+    var z = s.zespoly.filter(function (x) { return x[0] === U.druzyna; })[0];
+    if (!z) return '';
+    return '<p class="wynik-zesp"><span class="plakietka" style="background:' + ZESP[z[0]].kolor + '">Zespół ' + esc(ZESP[z[0]].nazwa) + '</span> ' +
+      z[3] + '. miejsce · ' + z[1] + ' pkt</p>';
   }
 
   function ekranWyniku(s, moja, nieDotarl) {

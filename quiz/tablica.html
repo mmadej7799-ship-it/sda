@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablica drużyn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="quiz.css">
+<style>
+  .tab-karty { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .tab-karta { background: #fff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .tab-gora { color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 22px; }
+  .tab-miejsce { background: rgba(255,255,255,.22); border-radius: 999px; padding: 3px 12px; font-size: 16px; }
+  .tab-suma { font-size: clamp(54px, 6vw, 96px); font-weight: 800; text-align: center; padding: 10px 0 0; line-height: 1.05; }
+  .tab-podpis { text-align: center; color: var(--szary); font-size: 14px; margin-bottom: 10px; }
+  .tab-sklad { display: flex; justify-content: center; gap: 14px; font-size: 13px; color: var(--szary); margin-bottom: 12px; }
+  .tab-przyciski { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px 14px; }
+  .tab-przyciski button { border: 0; border-radius: 10px; padding: 9px 6px; font-size: 13px; font-weight: 700; background: var(--tlo); color: var(--granat); line-height: 1.2; }
+  .tab-przyciski button.plus { background: #E7F2DA; color: #3B6309; }
+  .tab-przyciski button.minus { background: #F9E1DC; color: #9A2A12; }
+  .tab-przyciski button.wlasne { grid-column: 1 / 3; }
+  .tab-historia { margin-top: 26px; background: #fff; border-radius: 14px; padding: 16px 20px; }
+  .tab-historia h3 { margin: 0 0 10px; }
+  .tab-historia table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tab-historia td { padding: 7px 4px; border-top: 1px solid var(--linia); }
+  .tab-historia td.pk { font-weight: 800; text-align: right; white-space: nowrap; }
+  .tab-historia button { border: 0; background: none; color: var(--szary); font-size: 18px; }
+  .tab-ustawienia { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .tab-ustawienia select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 2px solid var(--linia); }
+  .tab-zasady { color: var(--szary); font-size: 14px; margin: 4px 0 18px; }
+  .okno { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; z-index: 10; }
+  .okno .karta { width: min(420px, 100%); }
+  .okno input { width: 100%; font: inherit; font-size: 18px; padding: 10px; border-radius: 10px; border: 2px solid var(--linia); margin-top: 6px; }
+  .okno .rzad-btn { display: flex; gap: 10px; margin-top: 14px; }
+</style>
+</head>
+<body class="neutralny">
+<div class="ekran">
+  <header>
+    <div class="znak"><span class="krzyz"></span><span>Tablica drużyn</span></div>
+    <div class="prawo tab-ustawienia">
+      <label class="wskazowka">Liczba drużyn <select id="ile"></select></label>
+      <button class="przycisk drugi" id="pelny" style="padding:8px 14px;font-size:14px">Pełny ekran</button>
+      <button class="przycisk drugi" id="zeruj" style="padding:8px 14px;font-size:14px">Wyzeruj tablicę</button>
+    </div>
+  </header>
+  <main>
+    <p class="tab-zasady">Punkty z quizów dopisują się same po kliknięciu „Przenieś do tablicy drużyn” na końcu quizu (1. miejsce 10 pkt, 2. 7, 3. 5, 4. 3, 5. 2, 6. 1). Punkty za pracę z AI w ćwiczeniach dopisuje prowadzący przyciskami. Tablica zapisuje się na tym komputerze.</p>
+    <div class="tab-karty" id="karty"></div>
+    <div class="tab-historia"><h3>Historia punktów</h3><table id="historia"></table></div>
+  </main>
+</div>
+<div id="okno"></div>
+<script src="wspolne.js"></script>
+<script src="tablica.js"></script>
+</body>
+</html>

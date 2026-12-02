@@ -13,6 +13,20 @@
   var zParam = new URLSearchParams(location.search).get('zestaw');
   var wybranyZestaw = zParam && window.ZESTAWY[zParam] ? zParam : 'w1';
   var wybranyCzas = 30;
+  var wybraneDruzyny = window.ZESTAWY[wybranyZestaw].druzyny || 0;
+  var ZESP = D.ZESPOLY;
+  var PREMIA = 200;
+
+  // wygląd zależny od zestawu (PCK albo neutralny)
+  function ustawMotyw(klucz) {
+    var z = window.ZESTAWY[klucz] || {};
+    document.body.classList.toggle('neutralny', z.motyw === 'neutralny');
+    $('marka').textContent = z.naglowek || 'Quiz DASIE · PCK';
+    document.title = (z.naglowek || 'Quiz DASIE') + ' · prowadzący';
+  }
+  function maDruzyny() { return S && S.druzyny > 0; }
+  function ik(pid) { var i = (S.ikony || {})[pid]; return i == null ? '' : window.IKONY.svg(i); }
+  function nazwaZesp(i) { return 'Zespół ' + ZESP[i].nazwa; }
   var potwierdzKoniec = false;
 
   function zestaw() { return window.ZESTAWY[S.zestaw]; }
@@ -62,12 +76,14 @@
     var odkryte = S.faza === 'odpowiedz' || S.faza === 'ranking' || S.faza === 'koniec';
     var msg = {
       sesja: S.sesja, faza: S.faza, nr: S.nr, liczba: ilePytan(), tytul: zestaw().tytul,
-      otwarte: S.faza === 'pytanie' && S.otwarte
+      otwarte: S.faza === 'pytanie' && S.otwarte,
+      druzyny: S.druzyny || 0, motyw: zestaw().motyw || '', naglowek: zestaw().naglowek || ''
     };
     if (p && S.faza !== 'koniec') { msg.tekst = p.tekst; msg.odp = p.odp; }
     if (S.faza === 'pytanie' && S.otwarte && S.czas) msg.zostalo = Math.max(0, Math.round((S.koniecCzasu - teraz()) / 1000));
     if (odkryte && p) { msg.dobra = p.dobra; msg.wyjasnienie = p.wyjasnienie; }
     if (odkryte) msg.wyniki = tabelaWynikow();
+    if (odkryte && maDruzyny()) msg.zespoly = rankingZespolow().map(function (z) { return [z.i, z.sr, z.ile, z.miejsce]; });
     klient.publish(T.stan, JSON.stringify(msg), { qos: 1, retain: true });
   }
 
@@ -88,10 +104,20 @@
     }
     var imie = String(m.imie || '').trim().slice(0, 24) || 'Uczestnik';
     var nowy = !S.uczestnicy[m.pid];
+    S.ikony = S.ikony || {};
+    if (typeof m.ik === 'number' && m.ik >= 0 && m.ik < 1000) {
+      if (S.ikony[m.pid] !== m.ik && !nowy && S.faza === 'poczekalnia') { S.ikony[m.pid] = m.ik; rysujUczestnikow(true); }
+      S.ikony[m.pid] = m.ik;
+    }
     S.uczestnicy[m.pid] = imie;
+    S.zespoly = S.zespoly || {};
+    var stary = S.zespoly[m.pid];
+    if (maDruzyny() && typeof m.druzyna === 'number' && m.druzyna >= 0 && m.druzyna < S.druzyny) S.zespoly[m.pid] = m.druzyna;
+    if (stary !== S.zespoly[m.pid] && !nowy) { zapiszStan(); if (S.faza === 'poczekalnia') rysujUczestnikow(true); }
     if (temat === T.wejscie) {
       potwierdz(m.pid, { typ: 'wejscie', sesja: S.sesja });
       if (nowy) { zapiszStan(); if (S.faza === 'poczekalnia') rysujUczestnikow(); else odswiezNaglowek(); }
+      else if (maDruzyny() && S.faza === 'poczekalnia') rysujUczestnikow(true);
       return;
     }
     if (temat === T.glos) {
@@ -120,6 +146,17 @@
       S.przyrost[pid] = zysk;
       S.punkty[pid] = (S.punkty[pid] || 0) + zysk;
     });
+    // premia zespołowa: +200, gdy co najmniej 3/4 osób z zespołu odpowie dobrze
+    S.premiaTeraz = {};
+    if (maDruzyny()) {
+      S.premie = S.premie || {};
+      for (var t = 0; t < S.druzyny; t++) {
+        var czl = Object.keys(S.uczestnicy).filter(function (pid) { return S.zespoly[pid] === t; });
+        if (!czl.length) continue;
+        var dobrze = czl.filter(function (pid) { return glosy[pid] && glosy[pid][0] === p.dobra; }).length;
+        if (dobrze / czl.length >= 0.75) { S.premie[t] = (S.premie[t] || 0) + PREMIA; S.premiaTeraz[t] = PREMIA; }
+      }
+    }
     S.policzone[S.nr] = true;
   }
 
@@ -127,6 +164,27 @@
     return Object.keys(S.uczestnicy).map(function (pid) {
       return { pid: pid, imie: S.uczestnicy[pid], pkt: S.punkty[pid] || 0, zysk: (S.przyrost || {})[pid] || 0 };
     }).sort(function (a, b) { return b.pkt - a.pkt || a.imie.localeCompare(b.imie, 'pl'); });
+  }
+
+  // zespoły: średnia punktów na osobę, żeby mniejszy zespół nie był stratny
+  function rankingZespolow() {
+    var z = [];
+    for (var i = 0; i < (S.druzyny || 0); i++) z.push({ i: i, suma: 0, ile: 0, zysk: 0 });
+    Object.keys(S.uczestnicy).forEach(function (pid) {
+      var t = (S.zespoly || {})[pid];
+      if (t == null || !z[t]) return;
+      z[t].ile++; z[t].suma += S.punkty[pid] || 0; z[t].zysk += (S.przyrost || {})[pid] || 0;
+    });
+    z.forEach(function (x) {
+      x.premia = (S.premie || {})[x.i] || 0;
+      x.premiaTeraz = (S.premiaTeraz || {})[x.i] || 0;
+      x.sr = (x.ile ? Math.round(x.suma / x.ile) : 0) + x.premia;
+      x.srZysk = (x.ile ? Math.round(x.zysk / x.ile) : 0) + x.premiaTeraz;
+    });
+    z.sort(function (a, b) { return b.sr - a.sr || a.i - b.i; });
+    var poprz = null, m = 0;
+    z.forEach(function (x, k) { if (x.sr !== poprz) { m = k + 1; poprz = x.sr; } x.miejsce = m; });
+    return z;
   }
 
   function tabelaWynikow() {
@@ -145,7 +203,8 @@
     S = {
       sesja: D.losowyId(), kodBaza: cyfry, b: 0, zestaw: wybranyZestaw, czas: wybranyCzas,
       faza: 'poczekalnia', nr: 0, otwarte: false, startPytania: 0, koniecCzasu: 0,
-      uczestnicy: {}, glosy: {}, punkty: {}, przyrost: {}, policzone: {}, pokazWykres: true
+      uczestnicy: {}, glosy: {}, punkty: {}, przyrost: {}, policzone: {}, pokazWykres: true,
+      druzyny: wybraneDruzyny, zespoly: {}
     };
     T = D.tematy(kod());
     uruchomPolaczenie(0, function () {
@@ -181,7 +240,23 @@
         if (S.nr + 1 < ilePytan()) pokazPytanie(S.nr + 1);
         else { S.faza = 'koniec'; zapiszStan(); publikujStan(); rysuj(); }
         break;
+      case 'koniec':
+        if (maDruzyny()) przeniesDoTablicy();
+        break;
     }
+  }
+
+  // punkty z quizu na tablicę drużyn (za miejsce zespołu)
+  function przeniesDoTablicy() {
+    if (S.przeniesione) { window.open('tablica.html', '_blank'); return; }
+    var t = D.czytaj(D.KLUCZ_TABLICY) || {};
+    t.wpisy = t.wpisy || [];
+    if (!(t.ile >= S.druzyny)) t.ile = S.druzyny;
+    rankingZespolow().filter(function (z) { return z.ile; }).forEach(function (z) {
+      t.wpisy.push({ z: z.i, pkt: D.PKT_ZA_MIEJSCE[z.miejsce - 1] || 0, za: zestaw().tytul + ': ' + z.miejsce + '. miejsce', czas: Date.now(), zrodlo: 'quiz' });
+    });
+    D.zapisz(D.KLUCZ_TABLICY, t);
+    S.przeniesione = true; zapiszStan(); rysuj();
   }
 
   function drugiPrzycisk() {
@@ -194,7 +269,7 @@
   }
 
   function pokazPytanie(nr) {
-    S.faza = 'pytanie'; S.nr = nr; S.otwarte = true; S.przyrost = {};
+    S.faza = 'pytanie'; S.nr = nr; S.otwarte = true; S.przyrost = {}; S.premiaTeraz = {};
     S.startPytania = teraz();
     S.koniecCzasu = S.czas ? S.startPytania + S.czas * 1000 : 0;
     S.glosy[nr] = S.glosy[nr] || {};
@@ -237,6 +312,7 @@
     var u = location.origin + location.pathname.replace(/prowadzacy\.html$/, '');
     if (pelny) {
       u += '?k=' + kod();
+      if (zestaw().motyw === 'neutralny') u += '&t=n';
       if (D.testowy) u += '&broker=' + encodeURIComponent(D.testowy);
     }
     return u;
@@ -260,6 +336,7 @@
     $('btn-wykres').textContent = 'Wykres na żywo: ' + (S.pokazWykres ? 'wł.' : 'wył.');
     glowny.classList.remove('ukryte');
     $('podpowiedz').classList.toggle('ukryte', S.faza === 'koniec');
+    $('link-tablica').classList.toggle('ukryte', !maDruzyny());
     switch (S.faza) {
       case 'poczekalnia':
         glowny.textContent = 'Zacznij quiz ▶';
@@ -276,7 +353,8 @@
         glowny.textContent = S.nr + 1 < ilePytan() ? 'Następne pytanie ▶' : 'Wyniki końcowe ▶';
         rysujRanking(); break;
       case 'koniec':
-        glowny.classList.add('ukryte');
+        glowny.classList.toggle('ukryte', !maDruzyny());
+        glowny.textContent = S.przeniesione ? 'Przeniesione ✓ · otwórz tablicę drużyn' : 'Przenieś do tablicy drużyn ▶';
         drugi.textContent = 'Pobierz wyniki (CSV)';
         drugi.classList.remove('ukryte');
         rysujKoniec(); break;
@@ -312,21 +390,32 @@
       '<div class="opcje-start"><label>Czas na odpowiedź <select id="czas">' +
       [[20, '20 sekund'], [30, '30 sekund'], [45, '45 sekund'], [60, '60 sekund'], [0, 'bez limitu']].map(function (c) {
         return '<option value="' + c[0] + '"' + (c[0] === wybranyCzas ? ' selected' : '') + '>' + c[1] + '</option>';
+      }).join('') + '</select></label>' +
+      '<label>Podział na zespoły <select id="druzyny">' +
+      [[0, 'bez podziału'], [3, '3 zespoły'], [4, '4 zespoły'], [5, '5 zespołów'], [6, '6 zespołów']].map(function (c) {
+        return '<option value="' + c[0] + '"' + (c[0] === wybraneDruzyny ? ' selected' : '') + '>' + c[1] + '</option>';
       }).join('') + '</select></label></div>' +
-      '<button class="przycisk" id="btn-start">Otwórz pokój quizu ▶</button>' +
+      '<button class="przycisk" id="btn-start">Otwórz pokój quizu ▶</button> ' +
+      '<a class="przycisk drugi" href="tablica.html" target="_blank" style="text-decoration:none;display:inline-block">Tablica drużyn</a>' +
       '<div class="ramka-info"><strong>Jak to działa:</strong> po kliknięciu pojawi się kod QR. Uczestnicy skanują go aparatem telefonu, wpisują pseudonim i czekają. ' +
-      'Ty klikasz „Zacznij quiz”, a potem „Dalej” (albo spację). Za dobrą odpowiedź jest 500 punktów plus do 500 za szybkość.</div>' +
+      'Ty klikasz „Zacznij quiz”, a potem „Dalej” (albo spację). Za dobrą odpowiedź jest 500 punktów plus do 500 za szybkość. ' +
+      'Przy podziale na zespoły (3–6) każdy wybiera na telefonie swój zespół. Punkty zespołu to średnia na osobę plus premia +200 za pytanie, na które co najmniej 3/4 zespołu odpowie dobrze.</div>' +
       '</div>';
     widok.innerHTML = html;
     widok.querySelectorAll('.wybor button').forEach(function (b) {
       b.onclick = function () {
         wybranyZestaw = b.getAttribute('data-z');
         widok.querySelectorAll('.wybor button').forEach(function (x) { x.classList.toggle('zaznaczony', x === b); });
+        wybraneDruzyny = window.ZESTAWY[wybranyZestaw].druzyny || 0;
+        $('druzyny').value = String(wybraneDruzyny);
+        ustawMotyw(wybranyZestaw);
       };
     });
     $('czas').onchange = function () { wybranyCzas = parseInt(this.value, 10); };
+    $('druzyny').onchange = function () { wybraneDruzyny = parseInt(this.value, 10); };
+    ustawMotyw(wybranyZestaw);
     $('btn-start').onclick = function () { this.disabled = true; this.textContent = 'Łączenie…'; nowyQuiz(); };
-    if ($('btn-wznow')) $('btn-wznow').onclick = function () { this.disabled = true; S = zapisany; wznow(); };
+    if ($('btn-wznow')) $('btn-wznow').onclick = function () { this.disabled = true; S = zapisany; ustawMotyw(S.zestaw); wznow(); };
     ustawStatus(klient ? 'Połączono' : 'Gotowy', klient ? 'ok' : '');
   }
 
@@ -339,19 +428,33 @@
       '<div class="kod-duzy">' + esc(kod()) + '</div>' +
       '<div class="ludzie"><div class="ile" id="ile-osob"></div><div class="chipy" id="chipy"></div></div>' +
       '<p class="wskazowka" style="margin-top:18px">' + esc(zestaw().tytul) + ' · ' + ilePytan() + ' pytań · ' +
-      (S.czas ? S.czas + ' s na odpowiedź' : 'bez limitu czasu') + '</p></div></div>';
+      (S.czas ? S.czas + ' s na odpowiedź' : 'bez limitu czasu') + (maDruzyny() ? ' · ' + S.druzyny + ' zespoły do wyboru na telefonie' : '') + '</p></div></div>';
     rysujUczestnikow();
   }
 
-  function rysujUczestnikow() {
+  function rysujUczestnikow(odNowa) {
     var ile = $('ile-osob'), chipy = $('chipy');
     if (!ile) return;
-    var imiona = Object.keys(S.uczestnicy).map(function (p) { return S.uczestnicy[p]; });
-    ile.textContent = imiona.length ? 'Dołączyło: ' + imiona.length : 'Czekamy na pierwsze osoby…';
+    var pids = Object.keys(S.uczestnicy);
+    ile.textContent = pids.length ? 'Dołączyło: ' + pids.length : 'Czekamy na pierwsze osoby…';
+    if (maDruzyny()) {
+      // kolumny zespołów
+      chipy.className = 'zespoly-lista';
+      chipy.innerHTML = ZESP.slice(0, S.druzyny).map(function (z, i) {
+        var w = pids.filter(function (p) { return S.zespoly[p] === i; });
+        return '<div class="zesp-kol"><div class="zesp-nazwa" style="background:' + z.kolor + '">' + esc(nazwaZesp(i)) + ' · ' + w.length + '</div>' +
+          w.map(function (p) { return '<span class="chip">' + ik(p) + esc(S.uczestnicy[p]) + '</span>'; }).join('') + '</div>';
+      }).join('');
+      var bez = pids.filter(function (p) { return S.zespoly[p] == null; });
+      if (bez.length) chipy.innerHTML += '<div class="zesp-kol"><div class="zesp-nazwa" style="background:#8A8FA3">Wybierają zespół · ' + bez.length + '</div></div>';
+      return;
+    }
+    var imiona = pids.map(function (p) { return S.uczestnicy[p]; });
+    if (odNowa) chipy.innerHTML = '';
     // dopisujemy tylko nowe osoby, żeby wcześniejsze nie migały
     for (var i = chipy.children.length; i < imiona.length; i++) {
       var c = document.createElement('span');
-      c.className = 'chip'; c.textContent = imiona[i];
+      c.className = 'chip'; c.innerHTML = ik(pids[i]) + esc(imiona[i]);
       chipy.appendChild(c);
     }
   }
@@ -413,13 +516,23 @@
   }
   setInterval(tik, 200);
 
+  function htmlZespolow(tytul) {
+    return '<h2>' + tytul + '</h2>' + rankingZespolow().map(function (z, k) {
+      return '<div class="rzad zesp" style="animation-delay:' + (k * 0.07) + 's"><span class="miejsce">' + z.miejsce + '.</span>' +
+        '<span class="imie"><span class="kropka" style="background:' + ZESP[z.i].kolor + '"></span>' + esc(nazwaZesp(z.i)) +
+        ' <span class="osoby">' + z.ile + ' os.</span></span><span class="punkty">' + z.sr +
+        (z.srZysk ? '<span class="przyrost">+' + z.srZysk + '</span>' : '') + '</span>' +
+        (z.premiaTeraz ? '<span class="premia">premia zespołowa +' + z.premiaTeraz + '</span>' : '') + '</div>';
+    }).join('') + '<p class="wskazowka" style="text-align:center">Punkty zespołu = średnia punktów na osobę + premie (+' + PREMIA + ', gdy co najmniej 3/4 zespołu odpowie dobrze)</p>';
+  }
+
   function rysujRanking() {
-    var r = ranking().slice(0, 8);
+    var r = ranking().slice(0, maDruzyny() ? 3 : 8);
     var tw = tabelaWynikow();
-    widok.innerHTML = '<div class="ranking"><h2>Ranking po pytaniu ' + (S.nr + 1) + '</h2>' +
+    widok.innerHTML = '<div class="ranking">' + (maDruzyny() ? htmlZespolow('Zespoły po pytaniu ' + (S.nr + 1)) + '<h3 class="podtyt-r">Najlepsze osoby</h3>' : '<h2>Ranking po pytaniu ' + (S.nr + 1) + '</h2>') +
       (r.length ? r.map(function (x, i) {
         return '<div class="rzad" style="animation-delay:' + (i * 0.07) + 's"><span class="miejsce">' + tw[x.pid][2] + '.</span>' +
-          '<span class="imie">' + esc(x.imie) + '</span><span class="punkty">' + x.pkt +
+          '<span class="imie">' + ik(x.pid) + esc(x.imie) + '</span><span class="punkty">' + x.pkt +
           (x.zysk ? '<span class="przyrost">+' + x.zysk + '</span>' : '') + '</span></div>';
       }).join('') : '<p class="pusto">Nikt jeszcze nie dołączył.</p>') + '</div>';
   }
@@ -434,14 +547,21 @@
 
   function rysujKoniec() {
     var r = ranking();
+    if (maDruzyny()) {
+      r = rankingZespolow().filter(function (z) { return z.ile; }).map(function (z) { return { imie: nazwaZesp(z.i), pkt: z.sr, kolor: ZESP[z.i].kolor }; });
+    }
     var podium = [r[1], r[0], r[2]];
     var klasy = ['m2', 'm1', 'm3'], miejsca = [2, 1, 3];
-    widok.innerHTML = '<div class="ranking"><h2>Brawo! Oto zwycięzcy</h2></div>' +
+    var najlepsi = ranking().slice(0, 3);
+    widok.innerHTML = '<div class="ranking"><h2>' + (maDruzyny() ? 'Brawo! Zwycięskie zespoły' : 'Brawo! Oto zwycięzcy') + '</h2></div>' +
       '<div class="podium">' + podium.map(function (x, i) {
         if (!x) return '<div></div>';
-        return '<div class="stopien ' + klasy[i] + '"><div class="imie">' + esc(x.imie) + '</div>' +
-          '<div class="blok">' + miejsca[i] + '</div><div class="pk">' + x.pkt + ' pkt</div></div>';
+        return '<div class="stopien ' + klasy[i] + '">' + (x.pid ? '<div class="ikona-podium">' + ik(x.pid) + '</div>' : '') + '<div class="imie">' + esc(x.imie) + '</div>' +
+          '<div class="blok"' + (x.kolor ? ' style="background:' + x.kolor + '"' : '') + '>' + miejsca[i] + '</div><div class="pk">' + x.pkt + ' pkt' + (maDruzyny() ? ' średnio' : '') + '</div></div>';
       }).join('') + '</div>' +
+      (maDruzyny() && najlepsi.length ? '<p class="najlepsi">Najwięcej punktów indywidualnie: ' + najlepsi.map(function (x) {
+        return ik(x.pid) + '<strong>' + esc(x.imie) + '</strong> (' + x.pkt + ')';
+      }).join(', ') + '</p>' : '') +
       '<div class="podsumowanie"><h3>Jak poszło w poszczególnych pytaniach</h3><table>' +
       statystyki().map(function (s, i) {
         return '<tr><td>' + (i + 1) + '. ' + esc(s.p.tekst) + '</td><td class="proc">' +
@@ -450,10 +570,18 @@
   }
 
   function pobierzCSV() {
-    var wiersze = [['Miejsce', 'Pseudonim', 'Punkty']];
+    var wiersze = [['Miejsce', 'Pseudonim', 'Punkty', 'Zespół']];
     var tw = tabelaWynikow();
-    ranking().forEach(function (x) { wiersze.push([tw[x.pid][2], x.imie, x.pkt]); });
+    ranking().forEach(function (x) {
+      var t = (S.zespoly || {})[x.pid];
+      wiersze.push([tw[x.pid][2], x.imie, x.pkt, t != null && maDruzyny() ? nazwaZesp(t) : '']);
+    });
     wiersze.push([]);
+    if (maDruzyny()) {
+      wiersze.push(['Miejsce zespołu', 'Zespół', 'Punkty zespołu', 'w tym premie', 'Liczba osób']);
+      rankingZespolow().forEach(function (z) { wiersze.push([z.miejsce, nazwaZesp(z.i), z.sr, z.premia, z.ile]); });
+      wiersze.push([]);
+    }
     wiersze.push(['Pytanie', 'Treść', 'Głosy', 'Dobre odpowiedzi', 'A', 'B', 'C', 'D']);
     zestaw().pytania.forEach(function (p, i) {
       var g = S.glosy[i] || {}, l = [0, 0, 0, 0];
@@ -465,7 +593,7 @@
     }).join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'quiz-dasie-wyniki.csv';
+    a.download = 'quiz-wyniki.csv';
     document.body.appendChild(a); a.click(); a.remove();
   }
 
