@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E41F13">
+<title>Wyślij pracę grupy · PCK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="wrzutka.css">
+</head>
+<body>
+<div class="pas" id="pas" style="background:#E41F13"></div>
+<main>
+  <div id="wybor" hidden>
+    <h1>Do której grupy należycie?</h1>
+    <p class="sub">Wybierzcie swoją grupę. Ten telefon będzie wysyłał prace tylko dla niej.</p>
+    <div class="grupy" id="grupy"></div>
+    <p class="msg" id="wybMsg"></p>
+  </div>
+  <div id="formularz" hidden>
+    <h1 id="tytul">Grupa</h1>
+    <p class="sub">Zróbcie zdjęcie swojej pracy i wyślijcie je prowadzącemu. Ocenę zobaczycie na tablicy na sali.</p>
+    <label class="l" for="zadanie">Zadanie</label>
+    <input type="text" id="zadanie" maxlength="120" placeholder="np. Ogłoszenie o akcji krwiodawstwa">
+    <label class="l">Zdjęcie pracy</label>
+    <label class="foto" id="foto" for="plik"><span style="font-size:42px">📷</span><span>Zróbcie zdjęcie albo wybierzcie z galerii</span></label>
+    <input type="file" id="plik" accept="image/*" hidden>
+    <button class="btn" id="wyslij" disabled>Wyślij do prowadzącego</button>
+    <p class="msg" id="msg"></p>
+    <div class="wyslane" id="wyslane"></div>
+    <p class="stat" id="stat">Łączenie…</p>
+  </div>
+</main>
+<script src="../quiz/lib/mqtt.min.js"></script>
+<script src="wrzutka.js"></script>
+<script>
+(function () {
+  'use strict';
+  var W = window.WRZ, $ = function (i) { return document.getElementById(i); };
+  var KLUCZ = 'pck-wrzutka-grupa-' + W.KOD;
+  var p = new URLSearchParams(location.search);
+  var g = parseInt(p.get('g'), 10);
+  function zapamietaj(n) { try { localStorage.setItem(KLUCZ, JSON.stringify({ g: n, d: new Date().toDateString() })); } catch (e) {} }
+  function pamiec() { try { var v = JSON.parse(localStorage.getItem(KLUCZ) || 'null'); if (v && v.d === new Date().toDateString()) return v.g; } catch (e) {} return null; }
+  if (g >= 1 && g <= 6) { g = g - 1; zapamietaj(g); } else { g = pamiec(); }
+
+  var klienci = [], plik = null;
+  function start() {
+    $('wybor').hidden = true; $('formularz').hidden = false;
+    $('tytul').textContent = 'Grupa ' + (g + 1);
+    $('pas').style.background = W.KOL[g];
+    document.querySelector('meta[name=theme-color]').content = W.KOL[g];
+    $('wyslij').style.background = W.KOL[g];
+    klienci = W.polaczWszystkie(null, function () {
+      var n = W.polaczone(klienci).length;
+      $('stat').textContent = n ? 'Połączono (' + n + ' z ' + klienci.length + ' serwerów).' : 'Łączenie…';
+    });
+  }
+  if (g === null) {
+    $('wybor').hidden = false;
+    var wyb = null;
+    $('grupy').innerHTML = W.KOL.map(function (k, i) { return '<button type="button" data-i="' + i + '" style="background:' + k + '">Grupa ' + (i + 1) + '</button>'; }).join('');
+    $('grupy').querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.i;
+        if (wyb !== i) { wyb = i; $('grupy').querySelectorAll('button').forEach(function (x) { x.style.opacity = +x.dataset.i === i ? 1 : .35; }); $('wybMsg').textContent = 'Kliknijcie jeszcze raz „Grupa ' + (i + 1) + '”, żeby potwierdzić.'; return; }
+        g = i; zapamietaj(g); start();
+      };
+    });
+  } else start();
+
+  $('plik').onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { pokaz('To nie jest zdjęcie. Wybierzcie plik JPG lub PNG.', 'err'); return; }
+    plik = f;
+    $('foto').innerHTML = '<img src="' + URL.createObjectURL(f) + '" alt="Podgląd"><span>Zmień zdjęcie</span>';
+    $('wyslij').disabled = false; pokaz('', '');
+  };
+  function pokaz(t, kl) { $('msg').textContent = t; $('msg').className = 'msg ' + (kl || ''); }
+
+  // Zmniejsza zdjęcie tak, żeby zmieściło się w jednej wiadomości (ok. 190 tys. znaków).
+  function zmniejsz(f) {
+    return createImageBitmap(f).then(function (img) {
+      var bok = 1400, jak = .8, url;
+      var c = document.createElement('canvas');
+      for (var i = 0; i < 12; i++) {
+        var s = Math.min(1, bok / Math.max(img.width, img.height));
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        url = c.toDataURL('image/jpeg', jak);
+        if (url.length < 190000) return url;
+        if (jak > .55) jak -= .1; else bok = Math.round(bok * .85);
+      }
+      return url;
+    });
+  }
+
+  $('wyslij').onclick = function () {
+    if (!plik) return;
+    var ok = W.polaczone(klienci);
+    if (!ok.length) { pokaz('Brak połączenia z internetem. Spróbujcie za chwilę albo pokażcie pracę prowadzącemu.', 'err'); return; }
+    var b = $('wyslij'); b.disabled = true; b.textContent = 'Wysyłanie…'; pokaz('', '');
+    zmniejsz(plik).then(function (img) {
+      var nr = W.id(), zad = $('zadanie').value.trim().slice(0, 120);
+      var dane = JSON.stringify({ id: nr, g: g, zad: zad, img: img, czas: Date.now() });
+      var doszlo = 0, odp = 0, wpis = document.createElement('div');
+      wpis.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) + ' · ' + (zad || 'Praca grupy') + ' · wysyłanie…';
+      $('wyslane').prepend(wpis);
+      ok.forEach(function (k) {
+        k.subscribe(W.BAZA + 'ok/' + nr);
+        k.on('message', function (t) { if (t === W.BAZA + 'ok/' + nr) { wpis.textContent = wpis.textContent.replace(/ · [^·]*$/, ' · prowadzący odebrał ✓'); wpis.className = 'ok'; } });
+        k.publish(W.BAZA + 'z/' + nr, dane, { qos: 1, retain: true }, function (err) {
+          odp++; if (!err) doszlo++;
+          if (odp === ok.length) {
+            b.textContent = 'Wyślij do prowadzącego';
+            if (doszlo) {
+              pokaz('Wysłane ✓ Prowadzący zaraz oceni pracę.', 'ok');
+              if (!/odebrał/.test(wpis.textContent)) wpis.textContent = wpis.textContent.replace(/ · [^·]*$/, ' · wysłane');
+              plik = null; $('plik').value = ''; $('foto').innerHTML = '<span style="font-size:42px">📷</span><span>Kolejne zdjęcie</span>';
+            } else { b.disabled = false; pokaz('Nie udało się wysłać. Spróbujcie jeszcze raz.', 'err'); wpis.remove(); }
+          }
+        });
+      });
+    }).catch(function () { b.disabled = false; b.textContent = 'Wyślij do prowadzącego'; pokaz('Nie udało się przygotować zdjęcia. Spróbujcie inne.', 'err'); });
+  };
+})();
+</script>
+</body>
+</html>

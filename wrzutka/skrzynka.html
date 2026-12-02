@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skrzynka prac grup · PCK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="wrzutka.css">
+<style>
+main{max-width:1100px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.krok{background:var(--pan);border-radius:14px;padding:14px 18px;margin:14px 0;font-size:15px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:10px}
+.karta{border-radius:14px;background:var(--pan);overflow:hidden;border-top:10px solid}
+.karta img{width:100%;height:220px;object-fit:contain;background:#e9ecef;display:block}
+.karta .t{padding:12px 14px}
+.karta .g{font-weight:800;font-size:20px}
+.karta .z{font-size:15px;color:var(--mut);overflow-wrap:anywhere}
+.karta .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.karta .b .btn{width:auto;margin:0;padding:10px 14px;font-size:15px}
+.karta.zrobione{opacity:.5}
+.empty{color:var(--mut);text-align:center;padding:40px 10px;background:var(--pan);border-radius:14px}
+details{margin-top:26px}summary{cursor:pointer;font-weight:800;font-size:18px}
+.qr{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+.qr figure{margin:0;text-align:center;border-top:10px solid;padding:10px;background:#fff;border-radius:10px;box-shadow:0 0 0 1px var(--lin)}
+.qr svg{width:100%;height:auto}
+.qr figcaption{font-weight:800;font-size:22px}
+.qr small{display:block;font-size:11px;color:var(--mut);overflow-wrap:anywhere}
+@media print{body *{visibility:hidden}#qrBox,#qrBox *{visibility:visible}#qrBox{position:absolute;inset:0}.qr{grid-template-columns:repeat(2,1fr)}summary{display:none}}
+</style>
+</head>
+<body>
+<div class="pas" style="background:#E41F13"></div>
+<main>
+  <div class="top">
+    <div><h1>Skrzynka prac grup</h1><p class="sub" style="margin:0">Tu wpadają zdjęcia wysłane przez grupy z telefonów, bez logowania.</p></div>
+    <div class="stat" id="stat">Łączenie…</div>
+  </div>
+  <div class="krok"><b>Jak przenieść pracę na tablicę:</b> kliknij „Kopiuj do tablicy”, przejdź na kartę z tablicą PCK, wciśnij <b>Ctrl+V</b> (na Macu Cmd+V) i kliknij „Oceń przez AI”. Grupa i zadanie wpiszą się same.
+  <br><a href="https://claude.ai/artifact/1whkZn7jnuizgSxomu2Tgv" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Otwórz tablicę PCK</a></div>
+  <div class="lista" id="lista"><p class="empty">Czekam na zdjęcia od grup.</p></div>
+  <details id="qrBox">
+    <summary>Kody QR dla grup (do pokazania albo wydruku)</summary>
+    <p class="stat">Każda grupa skanuje swój kod. Telefon otwiera stronę wysyłania tylko dla tej grupy, bez logowania.</p>
+    <button class="btn sec" onclick="window.print()">Drukuj kody</button>
+    <div class="qr" id="qr"></div>
+  </details>
+</main>
+<script src="../quiz/lib/mqtt.min.js"></script>
+<script src="../quiz/lib/qrcode.js"></script>
+<script src="wrzutka.js"></script>
+<script>
+(function () {
+  'use strict';
+  var W = window.WRZ, $ = function (i) { return document.getElementById(i); };
+  var prace = {}, zrobione = {};
+  try { zrobione = JSON.parse(localStorage.getItem('pck-skrzynka-zrobione-' + W.KOD) || '{}'); } catch (e) {}
+
+  // Kody QR: adres strony grupy z numerem grupy.
+  var p = new URLSearchParams(location.search);
+  var baza = new URL('index.html', location.href);
+  $('qr').innerHTML = W.KOL.map(function (k, i) {
+    var u = new URL(baza); u.search = ''; u.searchParams.set('g', i + 1);
+    if (p.get('k')) u.searchParams.set('k', W.KOD);
+    if (p.get('broker')) u.searchParams.set('broker', p.get('broker'));
+    var q = qrcode(0, 'M'); q.addData(u.toString()); q.make();
+    return '<figure style="border-color:' + k + '">' + q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + '<figcaption>Grupa ' + (i + 1) + '</figcaption><small>' + W.esc(u.toString()) + '</small></figure>';
+  }).join('');
+
+  var klienci = W.polaczWszystkie(function (k) {
+    k.subscribe(W.BAZA + 'z/+', { qos: 1 });
+  }, function () {
+    var n = W.polaczone(klienci).length;
+    $('stat').textContent = n ? 'Połączono z ' + n + ' z ' + klienci.length + ' serwerów' : 'Brak połączenia, ponawiam…';
+  });
+  klienci.forEach(function (k) {
+    k.on('message', function (t, buf) {
+      if (t.indexOf(W.BAZA + 'z/') !== 0) return;
+      var nr = t.slice((W.BAZA + 'z/').length);
+      if (!buf || !buf.length) { delete prace[nr]; rysuj(); return; }
+      try {
+        var d = JSON.parse(buf.toString());
+        if (!d || typeof d.img !== 'string' || d.img.indexOf('data:image/') !== 0) return;
+        var g = +d.g; if (!(g >= 0 && g < 6)) return;
+        k.publish(W.BAZA + 'ok/' + nr, '1');
+        if (prace[nr]) return;
+        prace[nr] = { id: nr, g: g, zad: String(d.zad || '').slice(0, 120), img: d.img, czas: +d.czas || Date.now() };
+        rysuj();
+      } catch (e) {}
+    });
+  });
+
+  function zapiszZrobione() { try { localStorage.setItem('pck-skrzynka-zrobione-' + W.KOD, JSON.stringify(zrobione)); } catch (e) {} }
+  function rysuj() {
+    var l = Object.keys(prace).map(function (k) { return prace[k]; }).sort(function (a, b) { return b.czas - a.czas; });
+    if (!l.length) { $('lista').innerHTML = '<p class="empty">Czekam na zdjęcia od grup.</p>'; return; }
+    $('lista').innerHTML = l.map(function (x) {
+      var godz = new Date(x.czas).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+      return '<div class="karta' + (zrobione[x.id] ? ' zrobione' : '') + '" style="border-color:' + W.KOL[x.g] + '"><img src="' + x.img + '" alt="Praca grupy"><div class="t"><div class="g">Grupa ' + (x.g + 1) + '</div><div class="z">' + W.esc(x.zad || 'Praca grupy') + ' · ' + godz + (zrobione[x.id] ? ' · przeniesiona' : '') + '</div><div class="b"><button class="btn" data-k="' + x.id + '" style="background:' + W.KOL[x.g] + '">Kopiuj do tablicy</button><button class="btn sec" data-u="' + x.id + '">Usuń</button></div><div class="z" data-m="' + x.id + '"></div></div></div>';
+    }).join('');
+    $('lista').querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { kopiuj(prace[b.dataset.k], b); }; });
+    $('lista').querySelectorAll('[data-u]').forEach(function (b) {
+      b.onclick = function () {
+        if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Na pewno?'; setTimeout(function () { delete b.dataset.ok; b.textContent = 'Usuń'; }, 4000); return; }
+        var nr = b.dataset.u;
+        W.polaczone(klienci).forEach(function (k) { k.publish(W.BAZA + 'z/' + nr, '', { qos: 1, retain: true }); });
+        delete prace[nr]; rysuj();
+      };
+    });
+  }
+
+  // Kopiuje zdjęcie (PNG) razem z opisem grupy; tablica PCK odczyta oba po Ctrl+V.
+  function kopiuj(x, b) {
+    var m = document.querySelector('[data-m="' + x.id + '"]');
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob(function (png) {
+        var opis = 'PCK-GRUPA:' + (x.g + 1) + '|' + x.zad;
+        var dane;
+        try {
+          dane = [new ClipboardItem({ 'image/png': png, 'text/plain': new Blob([opis], { type: 'text/plain' }) })];
+        } catch (e) { dane = null; }
+        if (!dane || !navigator.clipboard || !navigator.clipboard.write) { pobierz(x, m); return; }
+        navigator.clipboard.write(dane).then(function () {
+          zrobione[x.id] = 1; zapiszZrobione();
+          m.textContent = 'Skopiowane ✓ Teraz Ctrl+V na tablicy.'; m.className = 'z ok';
+          b.closest('.karta').classList.add('zrobione');
+        }).catch(function () { pobierz(x, m); });
+      }, 'image/png');
+    };
+    img.src = x.img;
+  }
+  function pobierz(x, m) {
+    m.innerHTML = 'Ta przeglądarka nie pozwala kopiować. <a href="' + x.img + '" download="grupa' + (x.g + 1) + '.jpg">Pobierz zdjęcie</a> i wrzuć je na tablicę, wybierając Grupę ' + (x.g + 1) + '.';
+  }
+})();
+</script>
+</body>
+</html>
