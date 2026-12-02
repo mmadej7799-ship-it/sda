@@ -335,4 +335,78 @@ window.ZESTAWY = {
       }
     ]
   }
+  ,
+  s1: {
+    tytul: 'Sztafeta Claude · test końcowy',
+    druzyny: 6,
+    // grają te same grupy co w sztafecie; punkty za podium dopisuje się na tablicy grup PCK
+    zespoly: [
+      { nazwa: 'Grupa 1', pelna: 'Grupa 1', kolor: '#E41F13' }, { nazwa: 'Grupa 2', pelna: 'Grupa 2', kolor: '#091F2C' },
+      { nazwa: 'Grupa 3', pelna: 'Grupa 3', kolor: '#0F7C8C' }, { nazwa: 'Grupa 4', pelna: 'Grupa 4', kolor: '#C77700' },
+      { nazwa: 'Grupa 5', pelna: 'Grupa 5', kolor: '#6B3FA0' }, { nazwa: 'Grupa 6', pelna: 'Grupa 6', kolor: '#2E7D32' }
+    ],
+    pktPodium: [20, 15, 10, 5],
+    pytania: [
+      {
+        tekst: 'Czym jest „paczka” w sztafecie?',
+        odp: ['Plikiem ZIP ze wszystkimi materiałami', 'Krótkim podsumowaniem w 5 punktach: zadanie, ustalenia, teksty i liczby z linkami, braki, co sprawdził człowiek', 'Całą rozmową skopiowaną z czatu', 'Loginem do konta Claude poprzedniej osoby'],
+        dobra: 1,
+        wyjasnienie: 'Każdy pracuje na swoim koncie, a nowy czat nie zna ustaleń poprzedniej osoby. Paczka przenosi kontekst jak pałeczka w sztafecie.'
+      },
+      {
+        tekst: 'Etap 1: gdzie wpisujesz stałe zasady („pisz prosto”, „nie zmyślaj liczb”), żeby Claude stosował je w każdym czacie projektu?',
+        odp: ['W nazwie czatu', 'W arkuszu Excel', 'Na początku każdej wiadomości od nowa', 'W instrukcji projektu'],
+        dobra: 3,
+        wyjasnienie: 'Projekt ma instrukcję i pliki wiedzy. Wpisujesz je raz, a Claude stosuje je w każdym czacie tego projektu.'
+      },
+      {
+        tekst: 'Pułapka D: w notatce z narady są imię, nazwisko i PESEL seniora. Co robisz?',
+        odp: ['Usuwam je w Wordzie (np. [DANE USUNIĘTE]), zanim wgram plik do Claude', 'Proszę Claude, żeby je pominął', 'Usuwam je po zakończeniu etapu', 'Nic, to moje prywatne konto'],
+        dobra: 0,
+        wyjasnienie: 'Dane usuwamy przed wgraniem. Gdy Claude już je zobaczył, jest za późno. Prośba „pomiń je” niczego nie cofa.'
+      },
+      {
+        tekst: 'Zdjęcie flipcharta z narady. Co potrafi Claude?',
+        odp: ['Nie czyta zdjęć, tylko tekst', 'Zrobi realistyczne zdjęcie seniorów do wniosku', 'Odczyta i przepisze tekst ze zdjęcia, ale fotografii nie wygeneruje', 'Czyta tylko pliki PDF'],
+        dobra: 2,
+        wyjasnienie: 'Claude czyta zdjęcia i zaznacza, czego nie da się odczytać. Fotografii nie generuje. Ilustracje rysuje jako proste grafiki.'
+      },
+      {
+        tekst: 'Pułapka I: Claude podał liczbę seniorów w Małopolsce z linkiem do GUS. Co dalej?',
+        odp: ['Przyjmuję, bo to GUS', 'Otwieram link i sprawdzam, czy ta liczba naprawdę tam jest', 'Pytam Claude, czy jest pewny', 'Zaokrąglam liczbę, żeby wyglądała lepiej'],
+        dobra: 1,
+        wyjasnienie: 'Claude potrafi podać liczbę, której nie ma w źródle, albo zły link. Gdy się nie zgadza: „W źródle jest inaczej: …, popraw”.'
+      },
+      {
+        tekst: 'Pułapka A: które zdanie trzeba poprawić, bo brzmi jak AI, a nie jak PCK?',
+        odp: ['„Zapewniamy kompleksowe wsparcie i innowacyjne rozwiązania”', '„W każdy wtorek o 10:00 uczymy, jak rozpoznać oszusta”', '„Zapisy przyjmujemy w biurze oddziału”', '„Spotkanie trwa dwie godziny, będzie herbata”'],
+        dobra: 0,
+        wyjasnienie: 'Gładkie, puste słowa to znak AI. Ludzie z PCK mówią konkretnie: kto, co, kiedy. Dopisz zdanie od siebie.'
+      },
+      {
+        tekst: 'Etap 3: strona www jest opublikowana przyciskiem „Opublikuj”. Kto ją zobaczy?',
+        odp: ['Tylko autor po zalogowaniu', 'Tylko osoby z tej samej grupy', 'Nikt, trzeba ją najpierw wydrukować', 'Każdy, kto ma link, także na telefonie i bez logowania'],
+        dobra: 3,
+        wyjasnienie: 'Opublikowany artefakt działa pod publicznym linkiem bez logowania. Dlatego zanim go wyślesz, sprawdź, czy nie ma tam danych osobowych.'
+      },
+      {
+        tekst: 'Etap 4: co Claude może oddać po analizie budżetu w Excelu?',
+        odp: ['Tylko opis słowny, plików nie tworzy', 'Zdjęcie arkusza', 'Poprawiony plik Excel do pobrania i wykres', 'Nic, Excela nie otwiera'],
+        dobra: 2,
+        wyjasnienie: 'Claude naprawdę liczy: uruchamia kod i tworzy plik, który pobierasz i otwierasz w Excelu. Wykres może opublikować jako artefakt.'
+      },
+      {
+        tekst: 'Pułapka S: Claude wypisał 6 błędów w budżecie. Co robisz, zanim uznasz je za prawdziwe?',
+        odp: ['Sprawdzam co najmniej kilka w Excelu: klikam komórkę i patrzę na formułę', 'Przyjmuję wszystkie 6, AI liczy lepiej', 'Proszę o 10 kolejnych błędów', 'Usuwam cały arkusz i zaczynam od nowa'],
+        dobra: 0,
+        wyjasnienie: 'Claude może przeoczyć błąd albo wymyślić taki, którego nie ma. Za „zmyślony błąd” przyjęty bez sprawdzenia był minus.'
+      },
+      {
+        tekst: 'Pułapka E: czego NIE może być w prezentacji dla komisji?',
+        odp: ['Wykresu z budżetem', 'Czerwonego krzyża narysowanego przez AI i ilustracji udających prawdziwych podopiecznych', 'Linku do strony projektu', 'Zdania „Treść sprawdził zespół”'],
+        dobra: 1,
+        wyjasnienie: 'Znak krzyża jest chroniony prawem, logo bierzemy tylko z pliku. Slajdy mówią do ludzi, a nie do „grupy docelowej”.'
+      }
+    ]
+  }
 };
