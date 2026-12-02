@@ -345,7 +345,7 @@ window.ZESTAWY = {
       { nazwa: 'Grupa 3', pelna: 'Grupa 3', kolor: '#0F7C8C' }, { nazwa: 'Grupa 4', pelna: 'Grupa 4', kolor: '#C77700' },
       { nazwa: 'Grupa 5', pelna: 'Grupa 5', kolor: '#6B3FA0' }, { nazwa: 'Grupa 6', pelna: 'Grupa 6', kolor: '#2E7D32' }
     ],
-    pktPodium: [20, 15, 10, 5],
+    pktPodium: [20, 15, 10, 5, 5, 5],
     pytania: [
       {
         tekst: 'Czym jest „paczka” w sztafecie?',
