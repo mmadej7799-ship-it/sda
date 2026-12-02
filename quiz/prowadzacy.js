@@ -21,7 +21,10 @@
   function ustawMotyw(klucz) {
     var z = window.ZESTAWY[klucz] || {};
     ZESP = z.zespoly || D.ZESPOLY;
-    window.IKONY.tryb(z.motyw !== 'neutralny'); // buźki PCK albo neutralne ikonki // zestaw może mieć własne zespoły (np. grupy PCK)
+    window.IKONY.tryb(z.motyw !== 'neutralny'); // buźki PCK albo neutralne ikonki
+    ['link-tablica', 'link-tablica-start'].forEach(function (id) {
+      var a = $(id); if (a) { a.href = adresTablicy(z); a.textContent = nazwaTablicy(z); }
+    }); // zestaw może mieć własne zespoły (np. grupy PCK)
     document.body.classList.toggle('neutralny', z.motyw === 'neutralny');
     $('marka').textContent = z.naglowek || 'Quiz DASIE · PCK';
     document.title = (z.naglowek || 'Quiz DASIE') + ' · prowadzący';
@@ -30,6 +33,9 @@
   function ik(pid) { var i = (S.ikony || {})[pid]; return i == null ? '' : window.IKONY.svg(i); }
   function nazwaZesp(i) { return ZESP[i].pelna || 'Zespół ' + ZESP[i].nazwa; }
   function pktPodium() { return S && zestaw().pktPodium; }
+  var TABLICA_PCK = 'https://claude.ai/artifact/1whkZn7jnuizgSxomu2Tgv'; // tablica 6 grup PCK z oceną AI
+  function adresTablicy(z) { return z && z.zespoly ? TABLICA_PCK : 'tablica.html'; }
+  function nazwaTablicy(z) { return z && z.zespoly ? 'Tablica grup PCK' : 'Tablica drużyn'; }
   function wlasneZesp() { return S && !!zestaw().zespoly; } // grupy PCK: bez przenoszenia na tablicę GCUW
   function ikZesp(i) { return ZESP[i] && ZESP[i].ik != null ? window.IKONY.svg(ZESP[i].ik) : ''; }
   var potwierdzKoniec = false;
@@ -247,7 +253,8 @@
         else { S.faza = 'koniec'; zapiszStan(); publikujStan(); rysuj(); }
         break;
       case 'koniec':
-        if (maDruzyny() && !wlasneZesp()) przeniesDoTablicy();
+        if (maDruzyny() && wlasneZesp()) window.open(TABLICA_PCK, '_blank', 'noopener');
+        else if (maDruzyny()) przeniesDoTablicy();
         break;
     }
   }
@@ -342,7 +349,7 @@
     $('btn-wykres').textContent = 'Wykres na żywo: ' + (S.pokazWykres ? 'wł.' : 'wył.');
     glowny.classList.remove('ukryte');
     $('podpowiedz').classList.toggle('ukryte', S.faza === 'koniec');
-    $('link-tablica').classList.toggle('ukryte', !maDruzyny() || wlasneZesp());
+    $('link-tablica').classList.toggle('ukryte', !maDruzyny());
     switch (S.faza) {
       case 'poczekalnia':
         glowny.textContent = 'Zacznij quiz ▶';
@@ -359,8 +366,8 @@
         glowny.textContent = S.nr + 1 < ilePytan() ? 'Następne pytanie ▶' : 'Wyniki końcowe ▶';
         rysujRanking(); break;
       case 'koniec':
-        glowny.classList.toggle('ukryte', !maDruzyny() || wlasneZesp());
-        glowny.textContent = S.przeniesione ? 'Przeniesione ✓ · otwórz tablicę drużyn' : 'Przenieś do tablicy drużyn ▶';
+        glowny.classList.toggle('ukryte', !maDruzyny());
+        glowny.textContent = wlasneZesp() ? 'Otwórz tablicę grup PCK ▶' : S.przeniesione ? 'Przeniesione ✓ · otwórz tablicę drużyn' : 'Przenieś do tablicy drużyn ▶';
         drugi.textContent = 'Pobierz wyniki (CSV)';
         drugi.classList.remove('ukryte');
         rysujKoniec(); break;
@@ -402,7 +409,7 @@
         return '<option value="' + c[0] + '"' + (c[0] === wybraneDruzyny ? ' selected' : '') + '>' + c[1] + '</option>';
       }).join('') + '</select></label></div>' +
       '<button class="przycisk" id="btn-start">Otwórz pokój quizu ▶</button> ' +
-      '<a class="przycisk drugi" href="tablica.html" target="_blank" style="text-decoration:none;display:inline-block">Tablica drużyn</a>' +
+      '<a id="link-tablica-start" class="przycisk drugi" href="tablica.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Tablica drużyn</a>' +
       '<div class="ramka-info"><strong>Jak to działa:</strong> po kliknięciu pojawi się kod QR. Uczestnicy skanują go aparatem telefonu, wpisują pseudonim i czekają. ' +
       'Ty klikasz „Zacznij quiz”, a potem „Dalej” (albo spację). Za dobrą odpowiedź jest 500 punktów plus do 500 za szybkość. ' +
       'Przy podziale na zespoły (3–6) każdy wybiera na telefonie swój zespół. Punkty zespołu to średnia na osobę plus premia +200 za pytanie, na które co najmniej 3/4 zespołu odpowie dobrze.</div>' +
@@ -568,7 +575,7 @@
       (maDruzyny() && najlepsi.length ? '<p class="najlepsi">Najwięcej punktów indywidualnie: ' + najlepsi.map(function (x) {
         return ik(x.pid) + '<strong>' + esc(x.imie) + '</strong> (' + x.pkt + ')';
       }).join(', ') + '</p>' : '') +
-      (maDruzyny() && pktPodium() ? '<div class="podsumowanie"><h3>Punkty na tablicę grup: dopisz ręcznie</h3><table>' +
+      (maDruzyny() && pktPodium() ? '<div class="podsumowanie"><h3>Punkty na tablicę grup PCK: dopisz je w części „Dla prowadzącego: punkty ręczne”</h3><table>' +
         rankingZespolow().filter(function (z) { return z.ile && pktPodium()[z.miejsce - 1]; }).map(function (z) {
           return '<tr><td>' + z.miejsce + '. miejsce · ' + esc(nazwaZesp(z.i)) + '</td><td class="proc">+' + pktPodium()[z.miejsce - 1] + ' pkt</td></tr>';
         }).join('') + '</table></div>' : '') +
