@@ -20,7 +20,8 @@
   // wygląd zależny od zestawu (PCK albo neutralny)
   function ustawMotyw(klucz) {
     var z = window.ZESTAWY[klucz] || {};
-    ZESP = z.zespoly || D.ZESPOLY; // zestaw może mieć własne zespoły (np. grupy PCK)
+    ZESP = z.zespoly || D.ZESPOLY;
+    window.IKONY.tryb(z.motyw !== 'neutralny'); // buźki PCK albo neutralne ikonki // zestaw może mieć własne zespoły (np. grupy PCK)
     document.body.classList.toggle('neutralny', z.motyw === 'neutralny');
     $('marka').textContent = z.naglowek || 'Quiz DASIE · PCK';
     document.title = (z.naglowek || 'Quiz DASIE') + ' · prowadzący';

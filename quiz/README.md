@@ -22,6 +22,7 @@ Punkty: 500 za dobrą odpowiedź plus do 500 za szybkość.
 - `w1`, `w2`, `w3`: szkolenia PCK (wygląd PCK).
 - `g1` (quiz na start) i `g2` (quiz na koniec): warsztat „AI w administracji publicznej” (wygląd neutralny, 3 zespoły domyślnie).
 - `s1` (Sztafeta Claude · test końcowy): 10 pytań po sztafecie PCK; 6 zespołów „Grupa 1–6” w kolorach tablicy PCK, na końcu lista punktów za podium (20/15/10, pozostałe po 5) do dopisania na tablicy grup. Zestaw może mieć własne `zespoly` i `pktPodium`.
+- Zestawy PCK (bez wyglądu neutralnego) losują buźki 3D PCK z `buzki/` (50 obrazków); zestawy neutralne (g1, g2) zostają przy ikonkach SVG.
 - Link prosto do zestawu: `prowadzacy.html?zestaw=g1`.
 
 ## Zespoły i tablica drużyn

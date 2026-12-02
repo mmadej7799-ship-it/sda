@@ -104,10 +104,23 @@
     return cache[i];
   }
 
+  // Buźki PCK (obrazki 3D) dla zestawów PCK; zestawy z wyglądem neutralnym zostają przy ikonkach SVG.
+  var BUZKI = ["Słońce Zebrania", "Bratnie Dusze", "Inspektor Tabelka", "Pan Start", "Serduszko Wolontariatu", "Surfer Skrzynki", "Pani Odhaczona", "Burza Mózgów", "Polerowacz Slajdów", "Król Narady", "Mól Regulaminowy", "Cichy Zwycięzca", "Zakochany Nawigator", "Detektyw Faktów", "Strateg z Mapką", "Pewniak", "Pan Zespół", "Gaduła Czatu", "Łysy Kompas", "Żarówkowy Wybuch", "Skaner RODO", "Układacz Puzzli", "Pan Spokojny", "Myśliciel", "Promyk Poniedziałku", "Złoty Medalista", "Zawrót Głowy", "Tarcza Danych", "Generał Flipchartu", "Kujon Wiedzy", "Wieczny Sceptyk", "Ogrodnik Pomysłów", "Majster Klejarz", "Złota Skromność", "Halucynator", "Mistrz Promptu", "Ratownik Danych", "Zasilany Kawą", "Kopiuj‑Wklej", "Pan Anonimowy", "Ctrl+Z", "Łowca Błędów", "Szukacz Zasięgu", "Pan Deadline", "Kumpel Robota", "Ninja Skrótów", "Pieczątka Zatwierdzam", "Mistrz Przerwy", "Tłumacz z Urzędowego", "Sklerotyk Haseł"];
+  var buzki = false;
+  function lista() { return buzki ? BUZKI : LISTA; }
+  function nr(i) { var n = lista().length; return ((i | 0) % n + n) % n; }
+  function obraz(i) {
+    if (!buzki) return svg(i);
+    var k = nr(i), f = (k < 10 ? '0' : '') + k;
+    return '<img class="ikona" src="buzki/' + f + '.webp" alt="" aria-hidden="true">';
+  }
+
   window.IKONY = {
-    liczba: LISTA.length,
-    svg: svg,
-    nazwa: function (i) { return LISTA[((i | 0) % LISTA.length + LISTA.length) % LISTA.length][5]; },
-    losuj: function (bez) { var i; do { i = Math.floor(Math.random() * LISTA.length); } while (i === bez && LISTA.length > 1); return i; }
+    get liczba() { return lista().length; },
+    get buzki() { return buzki; },
+    tryb: function (b) { buzki = !!b; },
+    svg: obraz,
+    nazwa: function (i) { return buzki ? BUZKI[nr(i)] : LISTA[nr(i)][5]; },
+    losuj: function (bez) { var n = lista().length, i; do { i = Math.floor(Math.random() * n); } while (i === bez && n > 1); return i; }
   };
 })();
