@@ -1,11 +1,12 @@
 // Wspólne funkcje: połączenie na żywo przez publiczny serwer MQTT (bez kont i logowania).
 (function () {
   'use strict';
-  // Kolejność ma znaczenie: numer serwera jest ostatnią cyfrą kodu quizu.
+  // Prowadzący i telefony łączą się ze WSZYSTKIMI serwerami naraz: wystarczy, że w danej sieci działa jeden.
   var SERWERY = [
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
-    'wss://test.mosquitto.org:8081/mqtt'
+    'wss://test.mosquitto.org:8081/mqtt',
+    'wss://mqtt.eclipseprojects.io:443/mqtt'
   ];
   var params = new URLSearchParams(location.search);
   var testowy = params.get('broker'); // tylko do testów lokalnych
@@ -31,7 +32,52 @@
     return klient;
   }
 
-  // Prowadzący: próbuje kolejnych serwerów, aż któryś odpowie.
+  // Jedno „połączenie” złożone z połączeń do wszystkich serwerów. Ma te same funkcje co klient MQTT
+  // (on, subscribe, publish, end, connected). Wysyła na wszystkie połączone serwery, a tę samą wiadomość
+  // z kilku serwerów przekazuje dalej tylko raz.
+  function polaczWszystkie() {
+    var adresy = testowy ? testowy.split(',') : SERWERY;
+    var h = {}, subs = {}, widziane = {};
+    var M = { klienci: [], connected: false };
+    function emit(e) { var a = [].slice.call(arguments, 1); (h[e] || []).forEach(function (f) { f.apply(null, a); }); }
+    function ile() { return M.klienci.filter(function (k) { return k.connected; }).length; }
+    M.ile = ile; M.ileWszystkich = adresy.length;
+    M.on = function (e, f) { (h[e] = h[e] || []).push(f); return M; };
+    M.subscribe = function (t, o) {
+      [].concat(t).forEach(function (x) { subs[x] = o; });
+      M.klienci.forEach(function (k) { if (k.connected) k.subscribe(t, o); });
+    };
+    M.publish = function (t, m, o, cb) {
+      var ok = M.klienci.filter(function (k) { return k.connected; });
+      ok.forEach(function (k) { k.publish(t, m, o || {}); });
+      if (cb) cb(ok.length ? null : new Error('brak połączenia'));
+    };
+    M.end = function (f) { M.klienci.forEach(function (k) { try { k.end(f); } catch (e) {} }); };
+    adresy.forEach(function (url) {
+      var k = mqtt.connect(url, { clientId: 'dasie_' + losowyId(), clean: true, keepalive: 30,
+        connectTimeout: 10000, reconnectPeriod: 3000, protocolVersion: 4 });
+      k.on('connect', function () {
+        Object.keys(subs).forEach(function (t) { k.subscribe(t, subs[t]); });
+        M.connected = true; emit('connect', ile());
+      });
+      k.on('close', function () {
+        var n = ile(); M.connected = n > 0;
+        if (!n) emit('offline'); else emit('zmiana', n);
+      });
+      k.on('error', function () {});
+      k.on('message', function (t, b) {
+        var klucz = t + '|' + b.toString(), teraz = Date.now();
+        if (widziane[klucz] && teraz - widziane[klucz] < 1500) return; // duplikat z innego serwera
+        widziane[klucz] = teraz;
+        for (var x in widziane) if (teraz - widziane[x] > 5000) delete widziane[x];
+        emit('message', t, b);
+      });
+      M.klienci.push(k);
+    });
+    return M;
+  }
+
+  // Prowadzący (stara wersja): próbuje kolejnych serwerów, aż któryś odpowie.
   function polaczZZapasowymi(start, gotowe, blad) {
     var liczba = testowy ? 1 : SERWERY.length;
     var proba = 0;
@@ -87,7 +133,7 @@
   }
 
   window.DASIE = {
-    SERWERY: SERWERY, testowy: testowy, polacz: polacz, polaczZZapasowymi: polaczZZapasowymi,
+    SERWERY: SERWERY, testowy: testowy, polacz: polacz, polaczWszystkie: polaczWszystkie, polaczZZapasowymi: polaczZZapasowymi,
     tematy: tematy, losowyId: losowyId, czytaj: czytaj, zapisz: zapisz, usun: usun, esc: esc,
     LITERY: ['A', 'B', 'C', 'D'],
     KLUCZ_TABLICY: 'dasie-tablica-druzyn',

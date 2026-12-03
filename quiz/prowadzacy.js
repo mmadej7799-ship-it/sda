@@ -55,26 +55,29 @@
 
   function uruchomPolaczenie(start, gotowe) {
     ustawStatus('Łączenie…');
-    D.polaczZZapasowymi(start, function (k, i) {
-      klient = k;
-      S.b = i;
-      polaczony = true;
-      ustawStatus('Połączono', 'ok');
-      k.on('connect', function () {
-        polaczony = true; ustawStatus('Połączono', 'ok');
-        subskrybuj(); publikujStan();
-      });
-      k.on('offline', function () { polaczony = false; ustawStatus('Brak połączenia, ponawiam…', 'zle'); });
-      k.on('reconnect', function () { ustawStatus('Ponowne łączenie…'); });
-      k.on('message', odbierz);
-      gotowe();
-    }, function () {
+    var k = D.polaczWszystkie(), gotowy = false;
+    function status() {
+      var n = k.ile();
+      if (n) ustawStatus('Połączono (' + n + ' z ' + k.ileWszystkich + ' serwerów)', 'ok');
+      else ustawStatus('Brak połączenia, ponawiam…', 'zle');
+    }
+    k.on('connect', function () {
+      polaczony = true; status();
+      if (!gotowy) { gotowy = true; klient = k; gotowe(); }
+      subskrybuj(); publikujStan();
+    });
+    k.on('zmiana', status);
+    k.on('offline', function () { polaczony = false; status(); });
+    k.on('message', odbierz);
+    setTimeout(function () {
+      if (gotowy) return;
+      k.end(true);
       ustawStatus('Brak połączenia z serwerem', 'zle');
       widok.innerHTML = '<div class="start"><h1>Nie udało się połączyć</h1>' +
-        '<p class="podtytul">Żaden z trzech darmowych serwerów nie odpowiada. Najczęstszy powód: sieć w budynku blokuje połączenia. ' +
+        '<p class="podtytul">Żaden z darmowych serwerów quizu nie odpowiada. Najczęstszy powód: sieć w budynku blokuje połączenia. ' +
         'Spróbuj na innej sieci, np. udostępnij internet z telefonu, i odśwież stronę.</p>' +
         '<button class="przycisk" onclick="location.reload()">Spróbuj ponownie</button></div>';
-    });
+    }, 15000);
   }
 
   function subskrybuj() {
