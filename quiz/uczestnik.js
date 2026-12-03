@@ -127,12 +127,11 @@
 
   // ---------- połączenie ----------
   function polacz() {
-    var b = parseInt(kod.slice(-1), 10) - 1;
-    if (!(b >= 0 && b < D.SERWERY.length)) b = 0;
     T = D.tematy(kod);
     widok.innerHTML = '<div class="srodek"><div class="duzy-symbol">⏳</div><h1>Łączę z quizem<span class="kropki"></span></h1></div>';
     ustawStatus('Łączenie…');
-    klient = D.polacz(b);
+    klient = D.polaczWszystkie(); // wszystkie serwery naraz, wystarczy jeden działający
+    klient.on('zmiana', function () { ustawStatus('Połączono', 'ok'); });
     klient.on('connect', function () {
       ustawStatus('Połączono', 'ok');
       klient.subscribe([T.stan, T.potwierdzenie(U.pid)], { qos: 1 });
@@ -141,12 +140,13 @@
       if (oczekujacyGlos) wyslijGlos();
     });
     klient.on('offline', function () { ustawStatus('Brak sieci, ponawiam…', 'zle'); });
-    klient.on('reconnect', function () { ustawStatus('Łączenie…'); });
     klient.on('message', odbierz);
     setTimeout(function () {
       if (!stan) {
-        widok.innerHTML = '<div class="karta"><h1>Nie widzę tego quizu</h1>' +
-          '<p>Sprawdź kod na ekranie prowadzącego (' + esc(kod) + ') albo połączenie z internetem. Jeśli Wi-Fi nie działa, spróbuj na danych komórkowych.</p>' +
+        var siec = klient && klient.ile && klient.ile() > 0;
+        widok.innerHTML = '<div class="karta"><h1>Nie widzę tego quizu</h1>' + (siec ?
+          '<p>Telefon jest połączony z serwerem, ale nie ma tam quizu o kodzie <strong>' + esc(kod) + '</strong>. Sprawdź, czy to ten sam kod co na ekranie prowadzącego. Jeśli prowadzący otworzył nowy pokój, zeskanuj nowy kod QR.</p>' :
+          '<p>Telefon nie może połączyć się z serwerami quizu. Najczęściej blokuje je sieć Wi‑Fi. Przełącz telefon na dane komórkowe i kliknij „Spróbuj ponownie”.</p>') +
           '<button class="przycisk" onclick="location.reload()">Spróbuj ponownie</button>' +
           '<button class="przycisk drugi" id="inny-kod">Wpisz inny kod</button></div>';
         $('inny-kod').onclick = function () { location.href = location.pathname; };
