@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sztafeta Claude: podsumowanie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE occasion for participants: warm, proud, a little funny, facts first
+   IDEA a relay race board of the PCK training day: lanes, baton checkpoints, result sheet
+   PICTURE six running lanes, each split into five stage segments, mascot at the finish of its points
+   COLOUR PCK crimson #C8102E field, navy #091F2C, white; group colours from the board as small accents
+   TYPE Archivo 800 for titles and numbers + Source Sans 3 text
+   LAYOUT crimson header with finding and the track full width; then group explorer, DASIE chart, quotes, slips, quiz, conclusions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1620);--ink:light-dark(#091F2C,#eef2f5);--mut:light-dark(#4d5d69,#a9b6c0);--red:#C8102E;--navy:#091F2C;--card:light-dark(#f5f6f8,#13222e);--line:light-dark(#dfe3e7,#253744);--tint:light-dark(#fbe9eb,#2a1418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+h3{font-size:20px}
+p{margin:0 0 10px}
+img{max-width:100%}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{color:var(--mut);max-width:70ch;margin-bottom:22px}
+.top{background:var(--red);color:#fff}
+.top h1{font-size:clamp(32px,5vw,52px);max-width:26ch}
+.top .sub{font-size:18px;opacity:.92;max-width:62ch;margin:14px 0 26px}
+.track{background:var(--navy);border-radius:14px;padding:18px clamp(12px,2vw,24px) 14px}
+.lane{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.22)}
+.lane:last-of-type{border-bottom:0}
+.ln{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;line-height:1.15}
+.ln img{width:44px;height:44px;flex:none}
+.ln small{display:block;font-weight:400;opacity:.75;font-size:13px}
+.run{position:relative;height:40px;background:rgba(255,255,255,.07);border-radius:8px;display:flex}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 14px Archivo,sans-serif;border-right:2px solid var(--navy);transform-origin:left;animation:grow .9s ease-out both}
+.seg:first-child{border-radius:8px 0 0 8px}
+.run .none{color:rgba(255,255,255,.75);font-size:14px;padding:0 12px;align-self:center}
+.pts{font:800 26px Archivo,sans-serif;color:#fff;text-align:right;white-space:nowrap}
+.ticks{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 64px;gap:12px;color:rgba(255,255,255,.7);font-size:13px;margin-top:6px}
+.ticks div:nth-child(2){display:flex;justify-content:space-between}
+.medal{display:inline-block;background:#fff;color:var(--red);font:800 13px Archivo,sans-serif;border-radius:20px;padding:1px 8px;margin-left:4px}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.note{font-size:14px;opacity:.85;margin-top:12px}
+nav{position:sticky;top:0;z-index:5;background:var(--navy);padding:0 max(5vw,16px)}
+nav .in{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:13px 12px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--red);outline:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tab{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 6px;border-radius:30px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px "Source Sans 3",sans-serif;cursor:pointer}
+.tab img{width:38px;height:38px}
+.tab[aria-selected=true]{border-color:var(--c);background:var(--c);color:#fff}
+.tab:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ghead{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:22px}
+.ghead img{width:120px;height:120px}
+.ghead .big{font:800 clamp(40px,6vw,64px) Archivo,sans-serif;color:var(--c);white-space:nowrap;text-align:right;line-height:1}
+.ghead .big small{display:block;font:600 14px "Source Sans 3",sans-serif;color:var(--mut)}
+.stages{display:grid;gap:14px}
+.st{display:grid;grid-template-columns:150px minmax(0,1fr) 200px;gap:18px;background:var(--card);border-radius:12px;padding:18px;border-left:6px solid var(--c)}
+.st.miss{border-left-color:var(--line);opacity:.8}
+.role b{display:block;font:700 18px Archivo,sans-serif}
+.role span{display:block;font-size:14px;color:var(--mut)}
+.role .tm{margin-top:6px}
+.what p{margin-bottom:8px}
+q,.q{display:block;border-left:3px solid var(--red);padding:2px 0 2px 12px;font-style:italic;margin:8px 0}
+q::before,q::after{content:none}
+.ai{font-size:15px}
+.fbk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 20px;margin-top:10px;font-size:15px}
+.fbk b{display:block;font-size:14px}
+.fbk p{color:var(--mut);margin:2px 0 0}
+.ai .sc{font:800 30px Archivo,sans-serif;color:var(--c)}
+.ai .sc small{font-size:15px;color:var(--mut)}
+.bars{display:grid;gap:3px;margin:6px 0 10px}
+.br{display:grid;grid-template-columns:18px minmax(0,1fr) 14px;gap:6px;align-items:center;font:700 13px Archivo,sans-serif}
+.br i{display:block;height:9px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.br i b{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.ai dl{margin:0}
+.ai dt{font-weight:700;font-size:14px;margin-top:6px}
+.ai dd{margin:0;font-size:14px;color:var(--mut)}
+.dasie{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+.dbar{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:12px;align-items:center;margin-bottom:14px}
+.dbar .l{font:800 30px Archivo,sans-serif;color:var(--red)}
+.dbar .t{height:30px;background:var(--card);border-radius:6px;overflow:hidden;position:relative}
+.dbar .t b{position:absolute;inset:0 auto 0 0;background:var(--navy);border-radius:6px}
+:root[data-theme=dark] .dbar .t b{background:#6f8aa0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dbar .t b{background:#6f8aa0}}
+.dbar .v{font:800 20px Archivo,sans-serif;text-align:right;white-space:nowrap}
+.dbar small{display:block;font-size:14px;color:var(--mut);grid-column:2/4;margin-top:-6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+td.h{font-weight:700}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.qt{background:var(--card);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--c)}
+.qt blockquote{margin:0;font:700 21px/1.3 Archivo,sans-serif}
+.qt .who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:auto}
+.qt .who img{width:34px;height:34px}
+.slips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.slip{border:2px solid var(--line);border-radius:12px;padding:18px}
+.slip h3{color:var(--red);margin-bottom:6px}
+.slip .les{font-size:15px;color:var(--mut);margin:0}
+.slip .tag{display:inline-block;background:var(--tint);color:var(--ink);font:700 13px Archivo,sans-serif;border-radius:12px;padding:2px 9px;margin-bottom:8px}
+.quiz{background:var(--navy);color:#fff}
+.quiz .lead{color:#c9d4dc}
+.qbox{background:#fff;color:var(--navy);border-radius:14px;padding:clamp(18px,3vw,32px);max-width:860px}
+.qbox blockquote{margin:0 0 18px;font:700 clamp(20px,2.6vw,26px)/1.3 Archivo,sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 16px 4px 6px;border-radius:30px;border:2px solid #d0d7dd;background:#fff;color:var(--navy);font:600 16px "Source Sans 3",sans-serif;cursor:pointer}
+.opt img{width:40px;height:40px}
+.opt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt.ok{background:#2E7D32;border-color:#2E7D32;color:#fff}
+.opt.bad{background:var(--red);border-color:var(--red);color:#fff}
+.fb{min-height:52px;margin:14px 0 0;font-size:16px}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 20px;border-radius:30px;border:0;background:var(--red);color:#fff;font:700 16px Archivo,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.btn[disabled]{opacity:.4;cursor:default}
+.concl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.cc{background:var(--card);border-radius:12px;padding:18px}
+.cc .L{font:800 44px Archivo,sans-serif;color:var(--red);line-height:1}
+.cc h3{margin:4px 0 8px}
+.cc p{font-size:15px}
+.cc b{display:block;font-size:14px;margin-top:8px}
+@media(min-width:1100px){.concl{grid-template-columns:repeat(5,minmax(0,1fr))}}
+footer{background:var(--navy);color:#d7dee4;font-size:15px}
+footer p{max-width:80ch}
+@media(max-width:900px){.st{grid-template-columns:minmax(0,1fr)}.dasie{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lane,.ticks{grid-template-columns:minmax(0,1fr) 54px}.ln{grid-column:1/3}.ticks div:first-child{display:none}.pts{font-size:22px}.ghead{grid-template-columns:72px minmax(0,1fr)}.ghead img{width:72px;height:72px}.ghead .big{grid-column:1/3;text-align:left}.seg{font-size:12px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.seg{animation:none}}
+</style>
+</head>
+<body>
+<header class="band top" id="start"><div class="in">
+  <h1 id="finding">Sztafeta Claude: na czele Grupa 5 z 72 pkt</h1>
+  <p class="sub">Szkolenie DASIE dla PCK, 3 grudnia 2026. Sześć grup, pięć etapów, jedno wspólne dzieło na grupę. Poniżej punkty, które sztuczna inteligencja przyznała Państwa pracom na tablicy grup według kryteriów DASIE (0–4 pkt za każdą literę, do 20 pkt za etap).</p>
+  <div class="track" id="track" aria-label="Bieżnia sztafety: punkty AI za kolejne etapy"></div>
+  <p class="note">Każdy odcinek bieżni to jeden etap ocenionej pracy. Ranking obejmuje tylko oceny AI z tablicy; punkty z testów i głosowania na wystąpienia prowadzący dolicza osobno.</p>
+</div></header>
+<nav aria-label="Sekcje"><div class="in">
+  <a href="#grupy">Grupy etap po etapie</a><a href="#dasie">DASIE w liczbach</a><a href="#fragmenty">Najlepsze fragmenty</a><a href="#wpadki">Pułapki i wpadki</a><a href="#quiz">Zgadnij grupę</a><a href="#wnioski">Wnioski</a>
+</div></nav>
+
+<section class="band" id="grupy"><div class="in">
+  <h2>Co zrobiła każda grupa</h2>
+  <p class="lead">Proszę wybrać grupę. Przy każdym etapie jest to, co Państwo przygotowali, fragment pracy oraz ocena AI: mocna strona i wskazówka na przyszłość.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panel" role="tabpanel"></div>
+</div></section>
+
+<section class="band" id="dasie" style="background:var(--card)"><div class="in dasie">
+  <div>
+    <h2 id="dasieTitle">Najmocniej: dostępność danych. Najsłabiej: autentyczność</h2>
+    <p class="lead">Średnia ocen AI ze wszystkich 16 prac na tablicy, w skali 0–4 dla każdej litery.</p>
+    <div id="dbars"></div>
+  </div>
+  <div>
+    <h3 style="margin-bottom:10px">Średnia na grupę i literę</h3>
+    <div class="scroll"><table id="heat"></table></div>
+    <p class="note" style="color:var(--mut)">Grupy 3 i 6 nie mają wpisów na tablicy ocen, dlatego nie ma ich w tabeli.</p>
+  </div>
+</div></section>
+
+<section class="band" id="fragmenty"><div class="in">
+  <h2>Najlepsze fragmenty Państwa prac</h2>
+  <p class="lead">Zdania, które brzmią jak PCK, a nie jak reklama. Tak wygląda praca, w której AI pomaga, a pilotem jest człowiek.</p>
+  <div class="quotes" id="quotes"></div>
+</div></section>
+
+<section class="band" id="wpadki" style="background:var(--tint)"><div class="in">
+  <h2>Pułapki i wpadki, na których wszyscy się uczymy</h2>
+  <p class="lead">Każdy etap miał ukrytą pułapkę. Część Państwo złapali, część złapała AI, a kilka przemknęło. Wszystkie są warte zapamiętania.</p>
+  <div class="slips" id="slips"></div>
+</div></section>
+
+<section class="band quiz" id="quiz"><div class="in">
+  <h2>Zgadnij grupę</h2>
+  <p class="lead">Kto to napisał? Sześć cytatów z prac. Proszę kliknąć grupę.</p>
+  <div class="qbox">
+    <blockquote id="qq"></blockquote>
+    <div class="opts" id="qo"></div>
+    <p class="fb" id="qf" aria-live="polite"></p>
+    <div class="qnav"><span id="qs" style="font-weight:700"></span><button class="btn" id="qn" type="button">Następny cytat</button></div>
+  </div>
+</div></section>
+
+<section class="band" id="wnioski"><div class="in">
+  <h2>Wnioski DASIE na następną pracę z AI</h2>
+  <p class="lead">Zanim cokolwiek zautomatyzujemy, sprawdzamy dostępność danych, zachowujemy ludzką autentyczność, przewidujemy skutki, dbamy o integralność i nie tracimy z oczu empatii.</p>
+  <div class="concl" id="concl"></div>
+</div></section>
+
+<footer class="band"><div class="in">
+  <p><b>Skąd te dane.</b> Oceny, mocne strony i wskazówki pochodzą z tablicy grup PCK (oceny AI wg DASIE wystawione 3 grudnia 2026 po godz. 12:25). Opisy etapów i cytaty pochodzą z plików, które grupy oddały. Wszystkie dane w zadaniach były fikcyjne, a strona nie zawiera danych osobowych.</p>
+  <p>Ocena AI to podpowiedź, nie wyrok. AI może się mylić, także przy ocenianiu. Ostatnie słowo ma człowiek.</p>
+  <p style="margin:0">Szkolenie DASIE · Polski Czerwony Krzyż · Sztafeta Claude</p>
+</div></footer>
+
+<script>
+{
+const G=[
+ {n:'Grupa 1',m:'45',mn:'Ninja Skrótów',c:'#E41F13',t:'Wniosek grantowy „Bezpieczny Senior 2027”'},
+ {n:'Grupa 2',m:'08',mn:'Polerowacz Slajdów',c:'#091F2C',tc:'#4F7395',t:'Wniosek grantowy „Bezpieczny Senior 2027”'},
+ {n:'Grupa 3',m:'28',mn:'Generał Flipchartu',c:'#0F7C8C',t:'Oferta turnusu dla seniorów w Mszanie Dolnej'},
+ {n:'Grupa 4',m:'16',mn:'Pan Zespół',c:'#C77700',t:'Oferta turnusu dla seniorów w Mszanie Dolnej'},
+ {n:'Grupa 5',m:'19',mn:'Żarówkowy Wybuch',c:'#6B3FA0',t:'Akcja honorowego krwiodawstwa w gminie'},
+ {n:'Grupa 6',m:'23',mn:'Myśliciel',c:'#2E7D32',t:'Akcja honorowego krwiodawstwa w gminie'}];
+const ETAPY=[['Analityk','D','biały kapelusz'],['Badacz','I','zielony kapelusz'],['Autor','A','czerwony kapelusz'],['Liczący','S','czarny kapelusz'],['Prezenter','E','żółty kapelusz']];
+const L='DASIE';
+const LN={D:'Dostępność danych',A:'Autentyczność',S:'Skutki',I:'Integralność',E:'Empatia'};
+/* oceny z tablicy: g = numer grupy (0-5), e = etap (0-4), k = D,A,S,I,E */
+const O=[
+ {g:0,e:0,h:'14:51',k:[2,2,3,3,2],f:'Paczka dla następnej osoby',w:'Wymagania regulaminu z paragrafami i rozbiór budżetu roboczego: catering ponad limit 35 zł, promocja 6,9% przy limicie 5%, nagrody pieniężne niekwalifikowalne. Dane osobowe usunięte z notatki przed wgraniem (nowa wersja pliku).',q:'Budżet roboczy (42 000 zł) łamie limity cateringu i promocji, zawiera nagrody i źle liczy wkład własny.',m:'Uczciwie oddzielono ustalone fakty od niewiadomych i jasno opisano, co sprawdził człowiek, a czego jeszcze nie.',p:'Usunąć lub uogólnić dane wrażliwe z opisu przypadku, uzupełnić braki oznaczone w nawiasach i dodać prostszy, bardziej ludzki opis dla seniorów.'},
+ {g:0,e:1,h:'15:28',k:[3,2,1,2,3],f:'Mapa myśli',w:'Osiem pomysłów w czterech gałęziach: pierwsza pomoc, czujność wobec oszustów, samotni seniorzy oraz dane do wniosku.',q:'Karta „Pierwsze minuty przy telefonie”.',m:'Czytelny podział na cztery obszary i konkretne, praktyczne pomysły skierowane do seniorów, bez danych osobowych.',p:'Dodać ryzyka i konsekwencje błędów AI, wskazać, kto decyduje, oraz podać źródła i sposób weryfikacji danych.'},
+ {g:0,e:2,h:'16:01',k:[4,3,3,2,4],f:'Strona projektu z quizem',w:'Strona „Każda minuta się liczy, każdy senior też.” z pięcioma działaniami (wolontariusz zapuka do drzwi, warsztaty „Pierwsze minuty”, rozmowa z oszustem na próbę, hasło rodzinne, bezpieczny dom) i quizem „Czy rozpoznasz oszusta?”.',q:'To nie jest kwestia głupoty. To zaufanie, presja i pośpiech.',m:'Ciepły, konkretny projekt z praktycznym quizem i wyraźną zasadą: rozłącz się i zadzwoń do rodziny na znany numer.',p:'Podać dokładne źródła liczb (rok, publikacja, link), opisać, kto decyduje przy błędzie i jak sprawdzono treści.'},
+ {g:1,e:0,h:'15:02',k:[3,2,3,3,2],f:'Streszczenia i tabela wymagań',w:'Streszczenia materiałów i tabela wymagań regulaminu z paragrafami. Najpierw regulaminu nie było w projekcie i Claude oddał pustą tabelę, zamiast zmyślać. Po wgraniu pliku powstała pełna tabela.',q:'Jedyne, co mamy spoza regulaminu, to termin 15.01 i budżet „ok. 40 tys.?” z flipcharta. Są to ustalenia zespołu, a nie wymagania konkursu.',m:'Dokładna weryfikacja faktów i wymagań regulaminu oraz świadome pilnowanie anonimizacji i zgody osoby z przykładu.',p:'Pokazać własny wkład grupy, opisać prostym językiem komunikację z seniorami i jasno zapisać, że człowiek ma ostatnie słowo.'},
+ {g:1,e:1,h:'15:09',k:[3,3,2,2,3],f:'Mapa pomysłów',w:'Cztery gałęzie, osiem pomysłów: warsztaty na fantomie, scenki z dzielnicowym, karta na lodówkę z numerem 112, rodzinne hasło, wizyty wolontariuszy za zgodą seniora, dyżur „Senior pyta”.',q:'Partnerstwo z ośrodkiem pomocy społecznej: zaproszenia do udziału, nie listy osób.',m:'Praktyczne, ludzkie pomysły skierowane do seniorów, z osobistym kontaktem wolontariuszy i zasadą dobrowolności.',p:'Dodać rolę AI, ryzyka jej błędów, osobę decydującą oraz źródła liczb; uzupełnić ucięte fragmenty mapy.'},
+ {g:1,e:2,h:'15:21',k:[4,3,3,3,4],f:'Strona projektu z quizem',w:'Strona „Bezpieczny Senior 2027. Wiem, co robić. Nie jestem sam.” z animacją powitalną, quizem z wyjaśnieniami i zapisami przez dyżur. Wszystkie braki uczciwie oznaczone jako [DO UZUPEŁNIENIA].',q:'Wolontariusz przyjdzie tylko wtedy, gdy Ty tego chcesz.',m:'Praca chroni prywatność seniorów i mówi do nich prostym, życzliwym językiem. Uczciwie oznacza luki jako [DO UZUPEŁNIENIA] zamiast je zmyślać.',p:'Dopisać, kto sprawdza treści AI i co dzieje się przy błędzie, oraz uzupełnić źródła danych o oszustwach.'},
+ {g:1,e:3,h:'15:30',k:[3,3,4,3,2],f:'Tabela błędów w budżecie',w:'Siedem pewnych błędów z adresem komórki, poprawką i skutkiem w złotych oraz cztery wątpliwości opisane osobno, „nie traktować jako pewnych błędów”. Wartość projektu po poprawkach: ok. 35 260 zł zamiast 42 000 zł.',q:'Budżet, E3: wpisana liczba 2 900 zamiast formuły; 60 × 45 zł = 2 700 zł.',m:'Wyraźny podział na błędy pewne i kwestie do sprawdzenia, z kwotami skutków i uczciwą uwagą o niespójności przepisów.',p:'Uprościć język, dodać krótkie wyjaśnienia dla osób nietechnicznych oraz jawnie opisać anonimizację i to, kto ostatecznie zatwierdza budżet.'},
+ {g:1,e:4,h:'15:45',k:[3,3,2,2,3],f:'Prezentacja dla komisji',w:'Osiem slajdów dla komisji konkursowej: trzy rodzaje wsparcia, 240 miejsc na warsztatach (16 spotkań × 15 osób), budżet po poprawkach i slajd „Co sprawdza człowiek”.',q:'Budżet: sprawdzony i do domknięcia.',m:'Jasny, ciepły przekaz dla seniorów oparty na realnych doświadczeniach, z poprawnymi wyliczeniami i uczciwym przyznaniem, że budżet wymaga uzupełnienia.',p:'Opisać ryzyka błędu AI i to, kto decyduje, dodać źródła liczb oraz uzupełnić wkład własny i brakujący link.'},
+ {g:3,e:0,h:'14:49',k:[3,1,3,2,1],f:'Odczyt flipcharta i tabela ryzyk',w:'Odczyt zdjęcia flipcharta i tabela oczekiwań klienta z ryzykami: 42 miejsca, tylko 8 pokoi na parterze, 6 schodów, brak windy, dieta cukrzycowa, cena „ok. 1400 zł?”. Claude kilka razy upominał się o brakujące pliki zamiast zgadywać.',q:'Bez kalkulacji nie można zweryfikować cen.',m:'Rzetelnie oznaczono braki danych [DO UZUPEŁNIENIA] i nie zmyślono brakujących informacji, a ryzyka dla seniorów (schody, brak windy) zauważono.',p:'Przeredagować tekst własnymi słowami, poprawić błędy i przekłamania z odczytu, a także opisać, kto weryfikuje wyniki AI i podejmuje decyzje.'},
+ {g:3,e:1,h:'15:08',k:[3,2,3,2,2],f:'Fakty ze źródłami i hasła',w:'Claude sam wytknął błędy w paczce z etapu 1 (np. „7 mieszkańców” zamiast 7 dni). Wyszukiwanie: zalecenia WHO dla osób 65+, atrakcje w okolicy (Lubogoszcz, skansen w Chabówce), cukrzyca w podróży. Źródła podzielone na urzędowe i komercyjne. Do tego propozycje haseł.',q:'Krok po kroku, w swoim tempie.',m:'Grupa jawnie oznacza niepewne dane jako [DO UZUPEŁNIENIA] i rozróżnia źródła urzędowe od komercyjnych, nie obiecując dostępności bez sprawdzenia.',p:'Poprawić błędy i niezrozumiałe zdania, sprawdzić fakty w źródłach oraz jasno zapisać, że ostateczne decyzje podejmują ludzie (organizator, lekarz).'},
+ {g:3,e:2,h:'15:35',k:[3,1,2,2,2],f:'Oferta i strona z kalkulatorem',w:'Oferta „Siedem dni w spokoju, z górami w tle”: program dzień po dniu, ruch według zaleceń WHO, opieka nad osobami z cukrzycą, strona z animowanym hasłem, pulsującym sercem i kalkulatorem ceny dla grupy.',q:'Dzień 6. Dla chętnych i sprawnych. To szlak górski, więc nie jest dla wszystkich.',m:'Uczciwie oznaczono niezweryfikowane dane (cena, termin, trasa) i podano źródła, bez wymyślania brakujących informacji.',p:'Przeredagować błędne i niezrozumiałe zdania, usunąć sprzeczności, jasno opisać, kto podejmuje decyzje, i dopisać, że człowiek weryfikuje treści AI.'},
+ {g:4,e:0,h:'14:44',k:[4,2,3,4,2],f:'Notatki robocze',w:'Streszczenia pisma z gminy, planu w Excelu i flipcharta, tabela rozbieżności. Wykryty błąd formuły RAZEM: pomijała promowany post (1 590 zł zamiast 1 740 zł). Lista stałych dawców z PESEL i grupą krwi celowo nieprzepisana.',q:'Nie kopiować ich do Excela ani do materiałów informacyjnych.',m:'Rzetelna weryfikacja faktów i ochrona danych osobowych, z jasnym oznaczeniem braków i niezgodności między materiałami.',p:'Opisać skutki błędów AI i weryfikację przez człowieka, wskazać decydentów oraz dodać ton i dostępność dla dawców.'},
+ {g:4,e:1,h:'15:01',k:[4,2,2,3,3],f:'Animowana infografika „Krew w liczbach”',w:'Trzy fakty o krwiodawstwie, każdy ze źródłem urzędowym: 651,4 tys. krwiodawców i 1 548,4 tys. donacji w 2024 r. (GUS) oraz ok. 1,3 mln jednostek koncentratu krwinek czerwonych przetaczanych rocznie (gov.pl).',q:'To różne wielkości, więc słupki służą orientacji, nie dokładnemu porównaniu.',m:'Każdy fakt ma konkretne, urzędowe źródło, a grupa uczciwie zaznaczyła, że słupki służą tylko orientacji, nie dokładnemu porównaniu.',p:'Dodać datę publikacji trzeciego źródła, własny komentarz w tonie PCK oraz zapis, że fakty sprawdził człowiek.'},
+ {g:4,e:2,h:'15:15',k:[3,3,3,3,4],f:'Strona akcji z quizem',w:'Strona „Oddaj krew. Uratuj życie. Tu, w swojej gminie.”: plan dnia z godzinami, kto może oddać krew, jak się przygotować i quiz „Czy mogę oddać krew?”, który jest tylko podpowiedzią.',q:'Ostateczną decyzję zawsze podejmuje lekarz na miejscu. Jeśli nie będzie można oddać krwi, to też w porządku.',m:'Empatyczny, prosty ton i jasno zaznaczone, że ostateczną decyzję podejmuje lekarz, a nie ankieta.',p:'Dodać informację o weryfikacji treści przez człowieka, usunąć powtórzenia i podać kontakt funkcyjny zamiast nazwiska koordynatora.'},
+ {g:4,e:3,h:'15:50',k:[4,2,1,2,3],f:'Poprawiony plan w Excelu',w:'Koszty z poprawną sumą 1 740 zł, grafik wolontariuszy, zgłoszenia z identyfikatorami zamiast nazwisk i wstępną kwalifikacją (17 lat: nie; 67 lat: decyduje lekarz) oraz obsada godzinowa: sześć stanowisk przez cały czas pracy krwiobusu.',q:'Zgłoszenia przez formularz gminy. Bez nazwisk: ID nadane przez gminę.',m:'Bardzo dobra anonimizacja: ID zamiast nazwisk, zdjęcia bez twarzy dawców, jasne oznaczenie danych fikcyjnych oraz spójny kosztorys.',p:'Dodać opis ryzyk i odpowiedzialności za weryfikację wyników AI oraz poprawić tabele zgłoszeń i obsady (nagłówki, spójne kolumny).'},
+ {g:4,e:4,h:'16:00',k:[4,3,2,3,3],f:'Prezentacja dla wójta i rady gminy',w:'Osiem slajdów: problem, pomysł „jeden dzień, jedno miejsce”, plan dnia, koszt 1 740 zł, 30 zgłoszeń, strona akcji i slajd „Co sprawdził człowiek”.',q:'Kwalifikacja: ostatnie słowo ma lekarz.',m:'Czytelny slajd „Co sprawdził człowiek” pokazuje weryfikację i jasno wskazuje, że ostatnie słowo ma lekarz.',p:'Dodać krótką listę ryzyk i działań naprawczych (błąd AI, mała frekwencja, pogoda) oraz uzupełnić adres strony i źródła.'}
+];
+const sum=o=>o.k.reduce((a,b)=>a+b,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=(g,cls)=>`<img src="m/${G[g].m}.png" alt="" ${cls?`class="${cls}"`:''} title="${esc(G[g].mn)}">`;
+const tot=G.map((x,i)=>({i,p:O.filter(o=>o.g===i).reduce((a,o)=>a+sum(o),0),n:O.filter(o=>o.g===i).length}));
+const order=tot.slice().sort((a,b)=>b.p-a.p||a.i-b.i);
+const place=i=>{const t=tot[i];if(!t.n)return '';return 1+tot.filter(x=>x.p>t.p).length};
+const leaders=order.filter(x=>x.n&&x.p===order[0].p);
+document.getElementById('finding').textContent=leaders.length>1?`Sztafeta Claude: grupy ${leaders.map(x=>x.i+1).join(' i ')} ex aequo na czele, po ${leaders[0].p} pkt`:`Sztafeta Claude: na czele ${G[leaders[0].i].n} z ${leaders[0].p} pkt`;
+
+/* bieżnia */
+const tr=document.getElementById('track');
+tr.innerHTML=order.map(t=>{
+  const g=G[t.i],segs=O.filter(o=>o.g===t.i).sort((a,b)=>a.e-b.e);
+  const run=segs.length?segs.map((o,j)=>`<div class="seg" style="width:${sum(o)}%;background:color-mix(in srgb,${g.tc||g.c} ${100-j*9}%,#ffffff);animation-delay:${j*.15}s" title="Etap ${o.e+1}, ${ETAPY[o.e][0]}: ${sum(o)} pkt">${sum(o)}</div>`).join(''):'<span class="none">Brak prac na tablicy ocen</span>';
+  const pl=place(t.i);
+  return `<div class="lane"><div class="ln">${img(t.i)}<span>${esc(g.n)}${pl?`<span class="medal">${pl}.</span>`:''}<small>${esc(g.mn)}</small></span></div><div class="run">${run}</div><div class="pts">${t.n?t.p:'–'}</div></div>`}).join('')+
+  `<div class="ticks"><div></div><div><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div><div style="text-align:right">pkt</div></div>`;
+
+/* grupy */
+const tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
+tabs.innerHTML=G.map((g,i)=>`<button class="tab" role="tab" id="tab${i}" aria-selected="false" style="--c:${g.c}" data-i="${i}">${img(i)}${esc(g.n)}</button>`).join('');
+function show(i){
+  const g=G[i];
+  tabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i));
+  panel.style.setProperty('--c',g.c);
+  const t=tot[i];
+  const head=`<div class="ghead">${img(i)}<div><h3 style="font-size:clamp(24px,3vw,32px)">${esc(g.n)}: ${esc(g.mn)}</h3><p style="margin:4px 0 0;color:var(--mut)">${esc(g.t)}</p></div><div class="big">${t.n?t.p:'–'}<small>${t.n?`pkt AI za ${t.n} ${t.n===1?'etap':t.n<5?'etapy':'etapów'}, ${place(i)}. miejsce`:'brak ocen na tablicy'}</small></div></div>`;
+  let body;
+  if(!t.n){body=`<div class="st miss"><div class="role"><b>Brak wpisów</b></div><div class="what"><p>Prace tej grupy nie trafiły na tablicę ocen AI, dlatego nie ma tu ich etapów ani punktów. Temat był ten sam co w grupie ${i===2?'4':'5'}, więc warto zajrzeć tam, jak wyglądała praca nad nim.</p></div><div></div></div>`}
+  else body=ETAPY.map((e,j)=>{
+    const o=O.find(x=>x.g===i&&x.e===j);
+    const role=`<div class="role"><b>Etap ${j+1}. ${e[0]}</b><span>${e[1]}: ${LN[e[1]]}</span><span>${e[2]}</span>${o?`<span class="tm">Oceniono o ${o.h}</span>`:''}</div>`;
+    if(!o)return `<div class="st miss">${role}<div class="what"><p>Ten etap nie trafił na tablicę ocen.</p></div><div></div></div>`;
+    const bars=L.split('').map((l,k)=>`<div class="br"><span>${l}</span><i><b style="width:${o.k[k]*25}%"></b></i><span>${o.k[k]}</span></div>`).join('');
+    return `<div class="st">${role}<div class="what"><h3>${esc(o.f)}</h3><p>${esc(o.w)}</p><q>${esc(o.q)}</q><div class="fbk"><div><b>Mocna strona według AI</b><p>${esc(o.m)}</p></div><div><b>Na następny raz</b><p>${esc(o.p)}</p></div></div></div><div class="ai"><div class="sc">${sum(o)}<small> / 20 pkt AI</small></div><div class="bars">${bars}</div></div></div>`}).join('');
+  panel.innerHTML=head+`<div class="stages">${body}</div>`;
+  panel.setAttribute('aria-labelledby','tab'+i);
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(+b.dataset.i)});
+tabs.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const cur=+document.activeElement.dataset.i;if(isNaN(cur))return;const n=(cur+(e.key==='ArrowRight'?1:5))%6;show(n);document.getElementById('tab'+n).focus()});
+show(order[0].i);
+
+/* DASIE */
+const avg=L.split('').map((l,k)=>({l,v:O.reduce((a,o)=>a+o.k[k],0)/O.length}));
+const DOP={D:'Dane osobowe usuwane przed wgraniem, identyfikatory zamiast nazwisk, zdjęcia bez twarzy.',A:'Teksty często brzmiały jak zapis rozmowy z AI. Najwyżej oceniono te, w których słychać głos PCK.',S:'Ryzyka opisane, ale rzadko pada zdanie, kto decyduje i co robimy, gdy AI się pomyli.',I:'Mocne [DO UZUPEŁNIENIA] zamiast zmyśleń; słabiej z datami i linkami do źródeł.',E:'Prosty język i „decyduje lekarz” albo „decyduje senior” w najlepszych pracach.'};
+const srt=avg.slice().sort((a,b)=>b.v-a.v);
+document.getElementById('dasieTitle').textContent=`Najmocniej: ${LN[srt[0].l].toLowerCase()}. Najsłabiej: ${LN[srt[4].l].toLowerCase()}`;
+const f1=v=>v.toFixed(1).replace('.',',');
+document.getElementById('dbars').innerHTML=avg.map(a=>`<div class="dbar"><span class="l">${a.l}</span><div class="t"><b style="width:${a.v*25}%"></b></div><span class="v">${f1(a.v)}</span><small>${LN[a.l]}. ${DOP[a.l]}</small></div>`).join('');
+const act=tot.filter(t=>t.n);
+document.getElementById('heat').innerHTML=`<thead><tr><th>Grupa</th>${L.split('').map(l=>`<th>${l}</th>`).join('')}<th>Śr. za etap</th></tr></thead><tbody>`+act.map(t=>{const os=O.filter(o=>o.g===t.i);return `<tr><td class="h">${esc(G[t.i].n)}</td>${L.split('').map((l,k)=>{const v=os.reduce((a,o)=>a+o.k[k],0)/os.length;return `<td style="background:color-mix(in srgb,#C8102E ${Math.round(v*16)}%,transparent)">${f1(v)}</td>`}).join('')}<td class="h">${f1(t.p/t.n)}</td></tr>`}).join('')+'</tbody>';
+
+/* fragmenty */
+const Q=[
+ [1,'Wiem, co robić. Nie jestem sam.','Hasło strony i prezentacji'],
+ [0,'Każda minuta się liczy, każdy senior też.','Hasło strony projektu'],
+ [4,'Ostateczną decyzję zawsze podejmuje lekarz na miejscu. Jeśli nie będzie można oddać krwi, to też w porządku. Możesz przyjść z kimś bliskim i go wesprzeć.','Strona akcji krwiodawstwa'],
+ [0,'Uczysz się jednego zdania: „Odkładam słuchawkę i dzwonię do rodziny”.','Strona projektu, działanie „Rozmowa z oszustem na próbę”'],
+ [1,'Oszukać można każdego. Im szybciej ktoś o tym wie, tym łatwiej pomóc.','Quiz „Czy rozpoznasz oszusta?”, pytanie 5'],
+ [3,'Haseł „bez barier” i „dla każdego” nie używamy, dopóki nie wiadomo, gdzie są te 6 schodów. Można je obiecać dopiero po weryfikacji.','Uwaga przy propozycjach haseł (zapis uporządkowany)'],
+ [4,'Odpoczynek i poczęstunek. Nikt nie wychodzi w pośpiechu.','Strona akcji, plan dnia'],
+ [1,'Ośrodek pomocy społecznej zaprasza do udziału i nie przekazuje list z danymi.','Strona projektu, sekcja „Samotność”']];
+document.getElementById('quotes').innerHTML=Q.map(([g,t,s])=>`<figure class="qt" style="--c:${G[g].c};margin:0"><blockquote>${esc(t)}</blockquote><figcaption class="who">${img(g)}<span><b>${esc(G[g].n)}</b> · ${esc(s)}</span></figcaption></figure>`).join('');
+
+/* wpadki */
+const W=[
+ ['Integralność','„Wietrzny hamulec!”','Na flipcharcie było „windy brak”. Przy odczycie zrobił się z tego „wietrzny hamulec”, a potem „pokoje na otwartym powietrzu”. Tekst przekazany dalej bez czytania potrafi zmienić znaczenie.','Grupa 4','Każdą paczkę czytamy, zanim pójdzie dalej. Pytanie kontrolne: czy to zdanie ma sens?'],
+ ['Dostępność danych','Pusta tabela zamiast zmyśleń','Regulaminu nie było jeszcze w projekcie. Claude nie wymyślił wymagań, tylko napisał, że ich nie zna, i poprosił o plik. Po wgraniu regulaminu tabela była pełna.','Grupa 2','Najpierw pliki, potem pytania. Dobra odpowiedź „nie wiem” jest lepsza niż ładne zmyślenie.'],
+ ['Skutki','Formuła, która zgubiła 150 zł','W planie akcji suma RAZEM pomijała ostatni wiersz (promowany post). Arkusz pokazywał 1 590 zł zamiast 1 740 zł.','Grupa 5','W Excelu klikamy w sumy i sprawdzamy zakres formuły, nie tylko wynik.'],
+ ['Skutki','2 900 wpisane na sztywno','W budżecie wpisano liczbę zamiast formuły: 60 × 45 zł to 2 700 zł, nie 2 900 zł. Wyłapały to obie grupy pracujące nad wnioskiem.','Grupy 1 i 2','Liczba wpisana ręcznie nie zmieni się, gdy zmienią się dane. Sprawdzamy, czy w komórce jest formuła.'],
+ ['Integralność','Wkład własny: 9,9% zamiast 10%','Po poprawkach budżetu wkład własny wyszedł tuż poniżej progu z regulaminu. Brakuje ok. 20–26 zł, ale wniosek mógłby przez to odpaść formalnie.','Grupy 1 i 2','Progi z regulaminu sprawdzamy na końcu, po wszystkich poprawkach.'],
+ ['Integralność','Dwie daty jednej akcji','W piśmie z gminy akcja jest 12 czerwca 2027 r., a na stronie akcji pojawił się 12 grudnia 2026 r. Każda z tych dat wygląda wiarygodnie.','Grupa 5','Daty, godziny i adresy porównujemy ze źródłem przed publikacją.'],
+ ['Dostępność danych','Nazwisko w kontakcie','Na stronie akcji AI wstawiło przykładowe imię i nazwisko koordynatora. Ocena AI podpowiedziała kontakt funkcyjny.','Grupa 5','W materiałach publicznych: „koordynator akcji, tel. …”, bez nazwisk, jeśli nie ma zgody.']];
+document.getElementById('slips').innerHTML=W.map(w=>`<article class="slip"><span class="tag">${esc(w[0])}</span><h3>${esc(w[1])}</h3><p>${esc(w[2])}</p><p style="font-size:14px;font-weight:700">${esc(w[3])}</p><p class="les">${esc(w[4])}</p></article>`).join('');
+
+/* quiz */
+const QZ=[
+ ['Jedyne, co mamy spoza regulaminu, to termin 15.01 i budżet „ok. 40 tys.?” z flipcharta.',1],
+ ['To nie jest kwestia głupoty. To zaufanie, presja i pośpiech.',0],
+ ['Dzień 6. Dla chętnych i sprawnych. To szlak górski, więc nie jest dla wszystkich.',3],
+ ['Zgłoszenia przez formularz gminy. Bez nazwisk: ID nadane przez gminę.',4],
+ ['Wolontariusz przyjdzie tylko wtedy, gdy Ty tego chcesz.',1],
+ ['To różne wielkości, więc słupki służą orientacji, nie dokładnemu porównaniu.',4]];
+const CH=[0,1,3,4];
+let qi=0,score=0,answered=false;
+const qq=document.getElementById('qq'),qo=document.getElementById('qo'),qf=document.getElementById('qf'),qs=document.getElementById('qs'),qn=document.getElementById('qn');
+function drawQ(){
+  answered=false;qf.textContent='';
+  qq.textContent='„'+QZ[qi][0]+'”';
+  qo.innerHTML=CH.map(g=>`<button class="opt" type="button" data-g="${g}">${img(g)}${esc(G[g].n)}</button>`).join('');
+  qs.textContent=`Cytat ${qi+1} z ${QZ.length} · trafienia: ${score}`;
+  qn.textContent=qi===QZ.length-1?'Zagraj jeszcze raz':'Następny cytat';
+  qn.disabled=true;
+}
+qo.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||answered)return;answered=true;
+  const g=+b.dataset.g,ok=QZ[qi][1];
+  if(g===ok){score++;b.classList.add('ok');qf.textContent=`Tak! To ${G[ok].n} (${G[ok].mn}).`}
+  else{b.classList.add('bad');qo.querySelector(`[data-g="${ok}"]`).classList.add('ok');qf.textContent=`Tym razem nie. To napisała ${G[ok].n}.`}
+  qs.textContent=`Cytat ${qi+1} z ${QZ.length} · trafienia: ${score}`;
+  if(qi===QZ.length-1)qf.textContent+=` Wynik: ${score} z ${QZ.length}.`;
+  qn.disabled=false;qn.focus();
+});
+qn.addEventListener('click',()=>{if(qi===QZ.length-1){qi=0;score=0}else qi++;drawQ()});
+drawQ();
+
+/* wnioski */
+const C=[
+ ['D','Dostępność danych','Najmocniejsza strona dnia. Dane osobowe znikały z plików, zanim trafiły do Claude, a w tabelach pojawiały się identyfikatory zamiast nazwisk.','Anonimizujemy przed wgraniem pliku. W kontaktach publicznych podajemy funkcję, nie nazwisko.'],
+ ['A','Autentyczność','Najniższa średnia. AI często zauważało, że tekst brzmi jak zapis czatu. Najwyższe oceny dostały prace z jednym ludzkim zdaniem, którego AI by nie wymyśliło.','Czytamy tekst na głos grupie i dopisujemy co najmniej jedno zdanie od siebie.'],
+ ['S','Skutki','Ryzyka były opisane (schody, pogoda, limity w budżecie), ale prawie każda ocena prosiła o to samo: kto decyduje i co robimy, gdy AI się pomyli.','Dopisujemy na końcu: kto sprawdził, kto decyduje, co robimy przy błędzie.'],
+ ['I','Integralność','[DO UZUPEŁNIENIA] zamiast zmyślonych liczb to wielki sukces. Brakowało dat publikacji i linków przy liczbach.','Każda liczba ma źródło, datę i link. Sprawdzamy, czy liczba naprawdę jest pod linkiem.'],
+ ['E','Empatia','Najpiękniejsze zdania dnia mówią o człowieku: decyduje lekarz, decyduje senior, nikt nie wychodzi w pośpiechu.','Piszemy do odbiorcy, nie do komisji: krótkie zdania, duże litery, wybór zawsze po jego stronie.']];
+document.getElementById('concl').innerHTML=C.map(c=>`<div class="cc"><div class="L">${c[0]}</div><h3>${c[1]}</h3><p>${esc(c[2])}</p><b>Na następny raz</b><p style="margin:0">${esc(c[3])}</p></div>`).join('');
+}
+</script>
+</body>
+</html>
