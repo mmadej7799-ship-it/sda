@@ -182,7 +182,7 @@
 
   function rysujOdkrycie(t) {
     var F = M.falsz || [], h = naglowekDruzyny(t) + '<div class="karta" style="text-align:center">';
-    if (!F.length) h += '<h1>Prowadzący rozstrzyga…</h1><p>AI nie podało jasnego rozwiązania, więc decydują materiały, nie AI.</p>';
+    if (!F.length) h += '<div class="wynik-duzy">🥁</div><h1>Za chwilę prawda wyjdzie na jaw…</h1><p>Proszę patrzeć na ekran.</p>';
     else {
       var g = M.glosy ? M.glosy[t] : null;
       if (g == null) h += '<div class="wynik-duzy">🤷</div><h1>Bez głosu w tej rundzie</h1>';
@@ -226,7 +226,7 @@
       if (bylZbior && $('info')) { $('info').innerHTML = infoWyslania(); return; } // nie przerywamy pisania
       rysujZbieranie(t);
     } else if (M.faza === 'runda') { if (M.autor === t && !M.otwarte) rysujAutora(t); else rysujGlosowanie(t); }
-    else if (M.faza === 'odkrycie') { if (M.autor === t && !(M.falsz || []).length) rysujAutora(t); else rysujOdkrycie(t); }
+    else if (M.faza === 'odkrycie') { if (M.autor === t && !M.rozwOk && !(M.falsz || []).length) rysujAutora(t); else rysujOdkrycie(t); }
     else if (M.faza === 'koniec') rysujKoniec(t);
     var z = $('zmien'); if (z) z.onclick = function () { wybor = {}; D.zapisz('gcuw-klamca-druzyna', wybor); ostatniKlucz = ''; rysuj(); };
   }

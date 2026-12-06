@@ -106,7 +106,7 @@
       m.glosy = S.glosy[S.nr] || {};
       m.rozwOk = !!(S.rozw[S.nr] && S.rozw[S.nr].length);
     }
-    if (S.faza === 'odkrycie') { m.falsz = S.falsz[S.nr] || []; m.pr = punktyRundy(S.nr); }
+    if (S.faza === 'odkrycie') { m.falsz = falszPokazany() ? (S.falsz[S.nr] || []) : []; m.pr = punktyRundy(S.nr); }
     if (S.faza === 'odkrycie' || S.faza === 'koniec') m.suma = suma().map(function (x) { return x.pkt; });
     klient.publish(T.stan, JSON.stringify(m), { qos: 1, retain: true });
   }
@@ -180,9 +180,16 @@
     S.faza = 'odkrycie'; S.otwarte = false;
     if (!S.recznie[S.nr]) S.falsz[S.nr] = (S.rozw[S.nr] || []).slice();
     S.odkryte[S.nr] = true;
+    S.pokazane = S.pokazane || []; S.pokazane[S.nr] = []; sedzia = false;
     S.zart = null;
     zapiszStan(); publikuj(); rysuj();
   }
+  var sedzia = false; // tryb sędziego: klik zmienia, które zdanie jest fałszywe
+  function pokazane() { S.pokazane = S.pokazane || []; return S.pokazane[S.nr] = S.pokazane[S.nr] || []; }
+  function wszystkiePokazane() { return pokazane().length >= zdaniaRundy().length; }
+  function falszPokazany() { var F = S.falsz[S.nr] || [], P = pokazane(); return F.length > 0 && (F.some(function (i) { return P.indexOf(i) >= 0; }) || wszystkiePokazane()); }
+  function pokaz(i) { var P = pokazane(); if (P.indexOf(i) < 0) P.push(i); zapiszStan(); publikuj(); rysuj(); }
+  function pokazWszystkie() { var P = pokazane(); zdaniaRundy().forEach(function (z, i) { if (P.indexOf(i) < 0) P.push(i); }); zapiszStan(); publikuj(); rysuj(); }
   function przelaczFalsz(i) {
     if (S.faza !== 'odkrycie') return;
     var F = S.falsz[S.nr] = (S.falsz[S.nr] || []).slice();
@@ -198,7 +205,7 @@
     if (!S) return;
     if (S.faza === 'zbieranie') zacznijZgadywanie();
     else if (S.faza === 'runda') { if (S.otwarte && runda().autor >= 0) zamknijGlosowanie(); else odkryj(); }
-    else if (S.faza === 'odkrycie') { if (S.nr < S.rundy.length - 1) nastepnaRunda(); else koniec(); }
+    else if (S.faza === 'odkrycie') { if (!wszystkiePokazane() && (S.falsz[S.nr] || []).length) pokazWszystkie(); else if (S.nr < S.rundy.length - 1) nastepnaRunda(); else koniec(); }
   }
 
   function zakoncz() {
@@ -233,7 +240,7 @@
       '<button class="opcja' + (ust.tryb === 'ai' ? ' wybrana' : '') + '" data-v="ai">Z AI drużyn<small>każda drużyna wkleja zdania ze swojego narzędzia</small></button>' +
       '<button class="opcja' + (ust.tryb === 'gotowe' ? ' wybrana' : '') + '" data-v="gotowe">Gotowe zestawy<small>6 przygotowanych zestawów o RODO, gdy brak czasu albo AI</small></button></div>' +
       '<div class="zasady"><b>Punkty</b> (do przepisania na tablicę drużyn): <b>+2</b> za trafienie kłamstwa. Zgadują wszystkie drużyny, także autorzy zdań: ' +
-      'AI ukryło fałsz również przed nimi, więc ROZWIĄZANIE wpisują dopiero po końcu zgadywania. Gdy AI pomyli własną zagadkę, rozstrzyga prowadzący na podstawie materiałów (klik w zdanie).</div>' +
+      'AI ukryło fałsz również przed nimi, więc ROZWIĄZANIE wpisują dopiero po końcu zgadywania. Gdy AI pomyli własną zagadkę, rozstrzyga prowadzący na podstawie materiałów (przycisk „Sędzia”).</div>' +
       '<button class="przycisk" id="otworz">Otwórz grę ▶</button></div>';
     widok.innerHTML = h;
     [['o-n', 'n', Number], ['o-czas', 'czas', Number], ['o-tryb', 'tryb', String]].forEach(function (x) {
@@ -294,12 +301,14 @@
     var tytul = R.autor >= 0 ? 'Zdania drużyny ' + esc(nazwa(R.autor)) : 'Gotowy zestaw nr ' + (R.gotowy + 1);
     var h = '<div class="runda-nag">' + (R.autor >= 0 ? img(R.autor, '') : '') + '<div><div class="male">Runda ' + (S.nr + 1) + ' z ' + S.rundy.length + '</div><h2>' + tytul + '</h2></div>' +
       (odk ? '' : zegar()) + '</div>';
-    h += '<div class="zdania' + (odk ? ' odkryte sedzia' : '') + '" id="zdania">';
+    var trybSedzia = odk && (sedzia || !F.length), P = odk ? pokazane() : [];
+    h += '<div class="zdania' + (odk ? ' odkryte' + (trybSedzia ? ' sedzia' : ' klik') : '') + '" id="zdania">';
     zd.forEach(function (z, i) {
-      var kto = '';
+      var kto = '', kl = '';
       if (odk) Object.keys(g).forEach(function (t) { if (g[t] === i) kto += img(+t, ''); });
-      h += '<div class="zdanie' + (odk && F.indexOf(i) >= 0 ? ' falsz' : '') + '" data-i="' + i + '"><span class="nr">' + (i + 1) + '</span><div class="tresc">' + esc(z) + '</div>' +
-        (kto ? '<div class="kto">' + kto + '</div>' : '') + '<span class="pieczatka">KŁAMSTWO</span></div>';
+      if (odk && (P.indexOf(i) >= 0 || trybSedzia)) kl = F.indexOf(i) >= 0 ? ' falsz' : (trybSedzia ? '' : ' prawda');
+      h += '<div class="zdanie' + kl + '" data-i="' + i + '"><span class="nr">' + (i + 1) + '</span><div class="tresc">' + esc(z) + '</div>' +
+        (kto ? '<div class="kto">' + kto + '</div>' : '') + '<span class="pieczatka">KŁAMSTWO</span><span class="pieczatka zielona">PRAWDA</span></div>';
     });
     h += '</div>';
     if (!odk) {
@@ -314,6 +323,10 @@
       glosujace().forEach(function (t) { if (g[t] != null) { glosow++; if (F.indexOf(g[t]) >= 0) traf++; } });
       if (!F.length) {
         h += '<div class="komunikat zolty">Autorzy nie zaznaczyli rozwiązania. Proszę kliknąć zdanie, które jest fałszywe. Rozstrzygają materiały, nie AI.</div>';
+      } else if (sedzia) {
+        h += '<div class="komunikat zolty">Tryb sędziego: kliknięcie zdania zaznacza je jako kłamstwo albo zdejmuje zaznaczenie. Rozstrzygają materiały, nie AI.</div>';
+      } else if (!falszPokazany()) {
+        h += '<div class="komunikat">Proszę klikać zdania po kolei: prawda czy kłamstwo? Albo „Pokaż wszystkie”.</div>';
       } else {
         if (!S.zart) S.zart = glosow && traf === glosow ? losuj(ZARTY_TRAFIENI) : losuj(ZARTY_OSZUKANI);
         var opis = glosow ? 'Kłamstwo wskazało ' + traf + ' z ' + glosow + ' ' + (glosow === 1 ? 'drużyny' : 'drużyn') + '. ' : '';
@@ -322,14 +335,24 @@
         var pk = Object.keys(p);
         if (pk.length) { h += '<div class="punktyR">'; pk.forEach(function (t) { h += '<span class="plakietka">' + img(+t, '') + esc(nazwa(+t)) + ' <b>+' + p[t] + '</b></span>'; }); h += '</div>'; }
         if (R.gotowy != null) h += '<div class="wyjasnienie"><b>Jak jest naprawdę:</b> ' + esc(K.GOTOWE[R.gotowy].wyjasnienie) + '</div>';
-        else h += '<div class="wyjasnienie"><b>Sprawdzamy u źródła:</b> czy pozostałe zdania na pewno są prawdziwe? Gdy AI pomyliło własną zagadkę, prowadzący klika właściwe zdanie.</div>';
+        else h += '<div class="wyjasnienie"><b>Sprawdzamy u źródła:</b> czy pozostałe zdania na pewno są prawdziwe? Gdy AI pomyliło własną zagadkę: przycisk „Sędzia: zmień rozstrzygnięcie”.</div>';
       }
     }
     widok.innerHTML = h;
-    if (odk) $('zdania').onclick = function (e) { var z = e.target.closest('.zdanie'); if (z) przelaczFalsz(+z.getAttribute('data-i')); };
+    if (odk) $('zdania').onclick = function (e) {
+      var z = e.target.closest('.zdanie'); if (!z) return;
+      var i = +z.getAttribute('data-i');
+      if (!F.length) { przelaczFalsz(i); pokazWszystkie(); } // autorzy nie zaznaczyli: prowadzący wskazuje fałsz
+      else if (trybSedzia) przelaczFalsz(i); else pokaz(i);
+    };
     var gl = $('btn-glowny');
     if (!odk) gl.textContent = S.otwarte ? 'Koniec zgadywania ▶' : 'Odkryj kłamstwo ▶';
-    else gl.textContent = S.nr < S.rundy.length - 1 ? 'Następna runda ▶' : 'Wyniki końcowe ▶';
+    else gl.textContent = !wszystkiePokazane() && F.length && !sedzia ? 'Pokaż wszystkie ▶' : (S.nr < S.rundy.length - 1 ? 'Następna runda ▶' : 'Wyniki końcowe ▶');
+    if (odk && F.length) {
+      var ds = $('btn-drugi'); ds.classList.remove('ukryte');
+      ds.textContent = sedzia ? 'Gotowe, zamknij tryb sędziego' : 'Sędzia: zmień rozstrzygnięcie';
+      ds.onclick = function () { sedzia = !sedzia; if (!sedzia) pokazWszystkie(); else rysuj(); };
+    }
     if (!odk && S.otwarte) {
       var d = $('btn-drugi'); d.classList.remove('ukryte'); d.textContent = '+30 s';
       d.onclick = function () { S.koniecCzasu += 30000; zapiszStan(); publikuj(); };
