@@ -67,8 +67,7 @@
     return s;
   }
   function ranking() {
-    var s = suma().slice().sort(function (a, b) { return b.pkt - a.pkt || a.t - b.t; });
-    s.forEach(function (x, i) { x.miejsce = i > 0 && x.pkt === s[i - 1].pkt ? s[i - 1].miejsce : i + 1; });
+    var s = suma().slice().sort(function (a, b) { return b.traf - a.traf || b.oszukani - a.oszukani || a.t - b.t; });
     return s;
   }
 
@@ -108,7 +107,7 @@
       m.rozwOk = !!(S.rozw[S.nr] && S.rozw[S.nr].length);
     }
     if (S.faza === 'odkrycie') { m.falsz = S.falsz[S.nr] || []; m.pr = punktyRundy(S.nr); }
-    if (S.faza === 'odkrycie' || S.faza === 'koniec') m.suma = suma().map(function (x) { return x.pkt; });
+    if (S.faza === 'odkrycie' || S.faza === 'koniec') m.wynik = suma().map(function (x) { return [x.traf, x.oszukani]; });
     klient.publish(T.stan, JSON.stringify(m), { qos: 1, retain: true });
   }
 
@@ -232,8 +231,8 @@
     h += '</div><div class="etykieta">Skąd zdania</div><div class="opcje" id="o-tryb">' +
       '<button class="opcja' + (ust.tryb === 'ai' ? ' wybrana' : '') + '" data-v="ai">Z AI drużyn<small>każda drużyna wkleja zdania ze swojego narzędzia</small></button>' +
       '<button class="opcja' + (ust.tryb === 'gotowe' ? ' wybrana' : '') + '" data-v="gotowe">Gotowe zestawy<small>6 przygotowanych zestawów o RODO, gdy brak czasu albo AI</small></button></div>' +
-      '<div class="zasady"><b>Punkty</b> (do przepisania na tablicę drużyn): trafienie kłamstwa <b>+2</b> dla drużyny zgadującej; ' +
-      'każda drużyna nabrana <b>+1</b> dla autorów zdań. Gdy AI pomyli własną zagadkę, rozstrzyga prowadzący na podstawie materiałów (klik w zdanie).</div>' +
+      '<div class="zasady"><b>Gra bez punktów</b>, tylko dla zabawy i jako wejście w blok weryfikacji. Na końcu wyróżnienia: „Detektywi dnia” i „Mistrzowie kamiennej twarzy”. ' +
+      'Gdy AI pomyli własną zagadkę, rozstrzyga prowadzący na podstawie materiałów (klik w zdanie).</div>' +
       '<button class="przycisk" id="otworz">Otwórz grę ▶</button></div>';
     widok.innerHTML = h;
     [['o-n', 'n', Number], ['o-czas', 'czas', Number], ['o-tryb', 'tryb', String]].forEach(function (x) {
@@ -310,7 +309,7 @@
       h += '</div>';
       if (!S.otwarte) h += '<div class="komunikat">Czas minął! Za chwilę prawda wyjdzie na jaw.</div>';
     } else {
-      var p = punktyRundy(S.nr), traf = 0, glosow = 0;
+      var traf = 0, glosow = 0;
       glosujace().forEach(function (t) { if (g[t] != null) { glosow++; if (F.indexOf(g[t]) >= 0) traf++; } });
       if (!F.length) {
         h += '<div class="komunikat zolty">Autorzy nie zaznaczyli rozwiązania. Proszę kliknąć zdanie, które jest fałszywe. Rozstrzygają materiały, nie AI.</div>';
@@ -319,8 +318,6 @@
         var opis = glosow ? 'Kłamstwo wskazało ' + traf + ' z ' + glosow + ' ' + (glosow === 1 ? 'drużyny' : 'drużyn') + '. ' : '';
         if (F.length > 1) opis += 'AI przemyciło więcej niż jeden fałsz: każdy z nich się liczy. ';
         h += '<div class="komunikat">' + opis + esc(S.zart) + '</div>';
-        var pk = Object.keys(p);
-        if (pk.length) { h += '<div class="punktyR">'; pk.forEach(function (t) { h += '<span class="plakietka">' + img(+t, '') + esc(nazwa(+t)) + ' <b>+' + p[t] + '</b></span>'; }); h += '</div>'; }
         if (R.gotowy != null) h += '<div class="wyjasnienie"><b>Jak jest naprawdę:</b> ' + esc(K.GOTOWE[R.gotowy].wyjasnienie) + '</div>';
         else h += '<div class="wyjasnienie"><b>Sprawdzamy u źródła:</b> czy pozostałe zdania na pewno są prawdziwe? Gdy AI pomyliło własną zagadkę, prowadzący klika właściwe zdanie.</div>';
       }
@@ -329,7 +326,7 @@
     if (odk) $('zdania').onclick = function (e) { var z = e.target.closest('.zdanie'); if (z) przelaczFalsz(+z.getAttribute('data-i')); };
     var gl = $('btn-glowny');
     if (!odk) gl.textContent = 'Odkryj kłamstwo ▶';
-    else gl.textContent = S.nr < S.rundy.length - 1 ? 'Następna runda ▶' : 'Wyniki końcowe ▶';
+    else gl.textContent = S.nr < S.rundy.length - 1 ? 'Następna runda ▶' : 'Podsumowanie ▶';
     if (!odk && S.otwarte) {
       var d = $('btn-drugi'); d.classList.remove('ukryte'); d.textContent = '+30 s';
       d.onclick = function () { S.koniecCzasu += 30000; zapiszStan(); publikuj(); };
@@ -338,7 +335,7 @@
 
   function rysujKoniec() {
     var rk = ranking(), s = suma();
-    var h = '<div class="ranking"><h1>Wyniki gry w kłamcę</h1>';
+    var h = '<div class="ranking"><h1>Podsumowanie gry w kłamcę</h1>';
     var kl = s.slice().sort(function (a, b) { return b.oszukani - a.oszukani; })[0];
     var de = s.slice().sort(function (a, b) { return b.traf - a.traf; })[0];
     h += '<div class="nagrody">';
@@ -346,11 +343,11 @@
     if (kl && kl.oszukani) h += '<div class="nagroda">' + img(kl.t, '') + '<div><b>Mistrzowie kamiennej twarzy</b>' + esc(nazwa(kl.t)) + ': ich AI nabrało ' + kl.oszukani + ' ' + odm(kl.oszukani, 'drużynę', 'drużyny', 'drużyn') + '</div></div>';
     h += '</div>';
     rk.forEach(function (x) {
-      h += '<div class="rz"><span class="miejsce">' + x.miejsce + '.</span>' + img(x.t, '') + '<span>' + esc(nazwa(x.t)) +
-        '<span class="opis">trafione: ' + x.traf + ' · nabrane drużyny: ' + x.oszukani + '</span></span><span class="pkt">' + x.pkt + ' pkt</span></div>';
+      h += '<div class="rz"><span class="miejsce"></span>' + img(x.t, '') + '<span>' + esc(nazwa(x.t)) +
+        '</span><span class="opis" style="text-align:right">zdemaskowane kłamstwa: <b>' + x.traf + '</b><br>nabrane drużyny: <b>' + x.oszukani + '</b></span></div>';
     });
     h += '<p class="moral"><span>Fałsz z AI brzmi tak samo pewnie jak prawda.</span><br><span>Sprawdzamy u źródła, nie po tonie.</span></p>' +
-      '<p class="wskazowka" style="text-align:center">Punkty proszę dopisać ręcznie na tablicy drużyn (przycisk na dole).</p></div>';
+'</div>';
     widok.innerHTML = h;
     var g = $('btn-glowny'); g.textContent = 'Nowa gra'; g.onclick = function () { potwierdzKoniec = true; zakoncz(); };
   }
