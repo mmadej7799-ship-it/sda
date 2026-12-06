@@ -373,9 +373,19 @@
         '<span class="opis">trafione: ' + x.traf + ' · nabrane drużyny: ' + x.oszukani + '</span></span><span class="pkt">' + x.pkt + ' pkt</span></div>';
     });
     h += '<p class="moral"><span>Fałsz z AI brzmi tak samo pewnie jak prawda.</span><br><span>Sprawdzamy u źródła, nie po tonie.</span></p>' +
-      '<p class="wskazowka" style="text-align:center">Punkty proszę dopisać ręcznie na tablicy drużyn (przycisk na dole).</p></div>';
+      '<p class="wskazowka" style="text-align:center" id="kop-info">Kliknij „Kopiuj wyniki na tablicę”, a potem wciśnij Ctrl+V na tablicy drużyn.</p></div>';
     widok.innerHTML = h;
-    var g = $('btn-glowny'); g.textContent = 'Nowa gra'; g.onclick = function () { potwierdzKoniec = true; zakoncz(); };
+    var g = $('btn-glowny'); g.textContent = S.skopiowane ? 'Skopiowano ✓ · Ctrl+V na tablicy (kopiuj znów)' : 'Kopiuj wyniki na tablicę'; g.onclick = kopiujNaTablice;
+    var d = $('btn-drugi'); d.classList.remove('ukryte'); d.textContent = 'Nowa gra'; d.onclick = function () { potwierdzKoniec = true; zakoncz(); };
+  }
+
+  // Wyniki na tablicę drużyn Gdańsk (artefakt Claude): tekst do wklejenia Ctrl+V.
+  function kopiujNaTablice() {
+    var pkt = suma().map(function (x) { return x.pkt; });
+    var t = 'GCUW-WYNIKI ' + JSON.stringify({ wpisy: [{ za: 'Gra w kłamcę', pkt: pkt }] });
+    function awaryjnie() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; }
+    var p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(function () { return true; }, awaryjnie) : Promise.resolve(awaryjnie());
+    p.then(function (ok) { S.skopiowane = !!ok; zapiszStan(); rysuj(); if (!ok && $('kop-info')) $('kop-info').textContent = 'Nie udało się skopiować. Proszę kliknąć jeszcze raz.'; });
   }
 
   function rysuj() {
