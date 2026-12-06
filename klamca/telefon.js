@@ -145,8 +145,8 @@
 
   function rysujAutora(t) {
     var zaz = mojeRozw[M.nr] || [];
-    var h = naglowekDruzyny(t) + '<div class="karta"><h1>To Państwa zdania na ekranie 🤫</h1>' +
-      '<p>Pokerowa twarz! Teraz proszę wpisać do AI słowo <b>ROZWIĄZANIE</b> i zaznaczyć niżej zdanie, które AI wskazało jako fałszywe. ' +
+    var h = naglowekDruzyny(t) + '<div class="karta"><h1>Czas na ROZWIĄZANIE 🤫</h1>' +
+      '<p>Koniec zgadywania. Teraz proszę wpisać do AI słowo <b>ROZWIĄZANIE</b> i zaznaczyć niżej zdanie, które AI wskazało jako fałszywe. ' +
       'Jeśli AI przyzna się do dwóch, zaznaczamy oba.</p></div><div class="glosy" id="glosy">';
     M.zdania.forEach(function (z, i) {
       h += '<button data-i="' + i + '" class="' + (zaz.indexOf(i) >= 0 ? 'wybrany' : '') + '"><span class="nr">' + (i + 1) + '</span><span>' + esc(z) + '</span></button>';
@@ -167,7 +167,7 @@
     var druz = M.glosy ? M.glosy[t] : null, moj = mojGlos[M.nr];
     var wyb = moj != null ? moj : druz;
     var h = naglowekDruzyny(t) + '<div class="karta"><h1>Które zdanie kłamie?</h1><p>' +
-      (M.otwarte ? 'Zostało <b id="zostalo">' + zostalo() + '</b> s. Wybór można zmieniać do końca czasu.' : 'Czas minął. Czekamy na odkrycie kłamstwa…') + '</p></div><div class="glosy" id="glosy">';
+      (M.otwarte ? (M.autor === t ? 'To Państwa zdania na ekranie, ale AI nie zdradziło, które kłamie: proszę zgadywać razem z innymi! ROZWIĄZANIE wpisujemy dopiero po końcu czasu. ' : '') + 'Zostało <b id="zostalo">' + zostalo() + '</b> s. Wybór można zmieniać do końca czasu.' : 'Czas minął. Czekamy na odkrycie kłamstwa…') + '</p></div><div class="glosy" id="glosy">';
     M.zdania.forEach(function (z, i) {
       h += '<button data-i="' + i + '" class="' + (wyb === i ? 'wybrany' : '') + '"' + (M.otwarte ? '' : ' disabled') + '><span class="nr">' + (i + 1) + '</span><span>' + esc(z) + '</span></button>';
     });
@@ -183,16 +183,18 @@
   function rysujOdkrycie(t) {
     var F = M.falsz || [], h = naglowekDruzyny(t) + '<div class="karta" style="text-align:center">';
     if (!F.length) h += '<h1>Prowadzący rozstrzyga…</h1><p>AI nie podało jasnego rozwiązania, więc decydują materiały, nie AI.</p>';
-    else if (M.autor === t) {
-      var p = (M.pr || {})[t] || 0;
-      h += '<div class="wynik-duzy">' + (p ? '😎' : '🙃') + '</div><h1>' + (p ? 'Państwa AI nabrało ' + p + ' ' + (p === 1 ? 'drużynę' : 'drużyny') + '!' : 'Nikogo nie udało się nabrać') + '</h1>' +
-        '';
-    } else {
+    else {
       var g = M.glosy ? M.glosy[t] : null;
       if (g == null) h += '<div class="wynik-duzy">🤷</div><h1>Bez głosu w tej rundzie</h1>';
-      else if (F.indexOf(g) >= 0) h += '<div class="wynik-duzy">🕵️</div><h1 class="zielony-t">Trafione!</h1><p>Kłamstwo zdemaskowane.</p>';
-      else h += '<div class="wynik-duzy">🙈</div><h1 class="czerwony-t">Nabrało Państwa!</h1><p>Fałsz brzmiał bardzo pewnie. Jak zawsze.</p>';
+      else if (F.indexOf(g) >= 0) h += '<div class="wynik-duzy">🕵️</div><h1 class="zielony-t">Trafione! +2 pkt</h1><p>Kłamstwo zdemaskowane.</p>';
+      else h += '<div class="wynik-duzy">🙈</div><h1 class="czerwony-t">Nabrało Państwa!</h1><p>' + (M.autor === t ? 'Własne AI nabrało własną drużynę. Klasyka.' : 'Fałsz brzmiał bardzo pewnie. Jak zawsze.') + '</p>';
+      if (M.autor === t) {
+        var n = 0, gg = M.glosy || {};
+        Object.keys(gg).forEach(function (k) { if (+k !== t && F.indexOf(gg[k]) < 0) n++; });
+        h += '<p>' + (n ? '😎 Państwa AI nabrało ' + n + ' ' + (n === 1 ? 'inną drużynę' : 'inne drużyny') + '.' : 'Pozostałych drużyn nie udało się nabrać.') + '</p>';
+      }
     }
+    if (M.suma) h += '<p class="wskazowka">Razem w grze: ' + M.suma[t] + ' pkt</p>';
     h += '</div>';
     if (F.length) {
       h += '<div class="glosy">';
@@ -203,10 +205,10 @@
   }
 
   function rysujKoniec(t) {
-    var w = (M.wynik || [])[t] || [0, 0];
-    widok.innerHTML = naglowekDruzyny(t) + '<div class="karta" style="text-align:center"><div class="wynik-duzy">🕵️</div>' +
-      '<h1>Zdemaskowane kłamstwa: ' + w[0] + '</h1><p>Państwa AI nabrało drużyn: ' + w[1] + '</p>' +
-      '<p>Fałsz z AI brzmi tak samo pewnie jak prawda. Sprawdzamy u źródła, nie po tonie.</p><p class="wskazowka">Dziękujemy za grę!</p></div>';
+    var s = M.suma || [], moje = s[t] || 0, miejsce = 1;
+    s.forEach(function (x) { if (x > moje) miejsce++; });
+    widok.innerHTML = naglowekDruzyny(t) + '<div class="karta" style="text-align:center"><div class="wynik-duzy">' + (miejsce === 1 ? '🏆' : '🎉') + '</div>' +
+      '<h1>' + miejsce + '. miejsce · ' + moje + ' pkt</h1><p>Fałsz z AI brzmi tak samo pewnie jak prawda. Sprawdzamy u źródła, nie po tonie.</p><p class="wskazowka">Dziękujemy za grę!</p></div>';
   }
 
   function rysuj() {
@@ -216,14 +218,14 @@
     var t = druzyna();
     if (t == null) { if (ostatniKlucz !== 'wybor') { ostatniKlucz = 'wybor'; rysujWyborDruzyny(); } return; }
     var g = M.glosy ? M.glosy[t] : '', wys = M.wyslane && M.wyslane.indexOf(t) >= 0;
-    var klucz = [M.sesja, t, M.faza, M.nr, M.otwarte, g, M.rozwOk, JSON.stringify(M.falsz || []), wys, potwierdzone(), JSON.stringify(M.wynik || [])].join('|');
+    var klucz = [M.sesja, t, M.faza, M.nr, M.otwarte, g, M.rozwOk, JSON.stringify(M.falsz || []), wys, potwierdzone(), (M.suma || []).join()].join('|');
     if (klucz === ostatniKlucz) return;
     var bylZbior = ostatniKlucz.split('|')[2] === 'zbieranie' && ostatniKlucz.split('|')[1] === String(t);
     ostatniKlucz = klucz;
     if (M.faza === 'zbieranie') {
       if (bylZbior && $('info')) { $('info').innerHTML = infoWyslania(); return; } // nie przerywamy pisania
       rysujZbieranie(t);
-    } else if (M.faza === 'runda') { if (M.autor === t) rysujAutora(t); else rysujGlosowanie(t); }
+    } else if (M.faza === 'runda') { if (M.autor === t && !M.otwarte) rysujAutora(t); else rysujGlosowanie(t); }
     else if (M.faza === 'odkrycie') { if (M.autor === t && !(M.falsz || []).length) rysujAutora(t); else rysujOdkrycie(t); }
     else if (M.faza === 'koniec') rysujKoniec(t);
     var z = $('zmien'); if (z) z.onclick = function () { wybor = {}; D.zapisz('gcuw-klamca-druzyna', wybor); ostatniKlucz = ''; rysuj(); };
