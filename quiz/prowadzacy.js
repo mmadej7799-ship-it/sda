@@ -257,9 +257,36 @@
         break;
       case 'koniec':
         if (maDruzyny() && wlasneZesp()) window.open(TABLICA_PCK, '_blank', 'noopener');
-        else if (maDruzyny()) przeniesDoTablicy();
+        else if (maDruzyny()) kopiujNaTablice();
         break;
     }
+  }
+
+  // Wyniki na tablicę drużyn Gdańsk (artefakt Claude): kopiujemy tekst, prowadzący wkleja go Ctrl+V na tablicy.
+  var KLUCZ_START = 'gcuw-quiz-start-miejsca';
+  function kopiujTekst(t) {
+    function awaryjnie() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, awaryjnie);
+    return Promise.resolve(awaryjnie());
+  }
+  function kopiujNaTablice() {
+    var n = Math.min(S.druzyny || 0, 6), pkt = [], miejsca = [];
+    for (var i = 0; i < n; i++) { pkt.push(0); miejsca.push(0); }
+    rankingZespolow().forEach(function (z) { if (z.ile && z.i < n) { pkt[z.i] = D.PKT_ZA_MIEJSCE[z.miejsce - 1] || 0; miejsca[z.i] = z.miejsce; } });
+    var za = S.zestaw === 'g1' ? 'Quiz na start' : S.zestaw === 'g2' ? 'Quiz na koniec' : zestaw().tytul;
+    var wpisy = [{ za: za, pkt: pkt }];
+    if (S.zestaw === 'g1') D.zapisz(KLUCZ_START, { dzien: new Date().toDateString(), miejsca: miejsca });
+    if (S.zestaw === 'g2') {
+      var st = D.czytaj(KLUCZ_START);
+      if (st && st.dzien === new Date().toDateString()) {
+        var bonus = miejsca.map(function (m, i) { return m && st.miejsca[i] && m < st.miejsca[i] ? 3 : 0; });
+        if (bonus.some(Boolean)) wpisy.push({ za: 'Bonus za postęp w quizie', pkt: bonus });
+      }
+    }
+    kopiujTekst('GCUW-WYNIKI ' + JSON.stringify({ wpisy: wpisy })).then(function (ok) {
+      S.skopiowane = !!ok; zapiszStan(); rysuj();
+      if (!ok) alert('Nie udało się skopiować. Spróbuj jeszcze raz.');
+    });
   }
 
   // punkty z quizu na tablicę drużyn (za miejsce zespołu)
@@ -370,7 +397,7 @@
         rysujRanking(); break;
       case 'koniec':
         glowny.classList.toggle('ukryte', !maDruzyny());
-        glowny.textContent = wlasneZesp() ? 'Otwórz tablicę grup PCK ▶' : S.przeniesione ? 'Przeniesione ✓ · otwórz tablicę drużyn' : 'Przenieś do tablicy drużyn ▶';
+        glowny.textContent = wlasneZesp() ? 'Otwórz tablicę grup PCK ▶' : S.skopiowane ? 'Skopiowano ✓ · wciśnij Ctrl+V na tablicy drużyn (kliknij, by skopiować znów)' : 'Kopiuj wyniki na tablicę ▶';
         drugi.textContent = 'Pobierz wyniki (CSV)';
         drugi.classList.remove('ukryte');
         rysujKoniec(); break;
