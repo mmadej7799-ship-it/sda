@@ -221,6 +221,11 @@ body.neutralny {
 body.neutralny .znak .krzyz { width: 22px; height: 22px; border-radius: 6px; background: #8DC63F; }
 body.neutralny .znak .krzyz::before, body.neutralny .znak .krzyz::after { display: none; }
 
+/* pasek logotypów FEP (wymagany na szkoleniu GCUW, tylko motyw neutralny) */
+.logotypy { display: none; }
+body.neutralny .logotypy { display: block; background: #fff; text-align: center; padding: 6px 10px; border-bottom: 1px solid #E2E4DE; }
+body.neutralny .logotypy img { max-width: 100%; max-height: 64px; height: auto; }
+
 /* ---------- ikonki ---------- */
 img.ikona { object-fit: contain; }
 .ikona { width: 1.4em; height: 1.4em; vertical-align: middle; margin-right: 8px; flex: none; }
