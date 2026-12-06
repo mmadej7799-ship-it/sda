@@ -7,6 +7,10 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .ukryte { display: none !important; }
 .srodek { text-align: center; }
 .wskazowka { color: var(--mut); font-size: 14px; }
+/* pasek logotypów FEP (wymagany na szkoleniu GCUW) */
+.logotypy { background: #fff; text-align: center; padding: 6px 10px; border-bottom: 1px solid var(--lin); }
+.logotypy img { max-width: 100%; max-height: 64px; height: auto; display: inline-block; vertical-align: middle; }
+.tel .logotypy img { max-height: 44px; }
 .pas { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px max(4vw, 14px); border-bottom: 1px solid var(--lin); }
 .logo { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; }
 .kropka { width: 14px; height: 14px; border-radius: 4px; background: var(--acc); box-shadow: 6px 6px 0 var(--nav); margin-right: 6px; }
@@ -119,6 +123,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 @media (max-width: 640px) { .siatka { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .k, .k.nowa { animation: none; } }
 @media print {
+  .logotypy img { max-height: 48px; }
   .pas .prawo, .stopka, .qr-maly, .k button.x, .fokus .pasek, .grupuj { display: none !important; }
   .siatka { grid-template-columns: 1fr 1fr; }
   .pyt { break-inside: avoid; min-height: 0; }
