@@ -210,10 +210,10 @@ window.ZESTAWY = {
   }
   ,
   g1: {
-    tytul: 'AI w administracji · quiz na start',
-    naglowek: 'Quiz · AI w administracji',
+    tytul: 'Quiz 1 · na start · AI w administracji (Gdańsk)',
+    naglowek: 'Quiz 1 · AI w administracji',
     motyw: 'neutralny',
-    druzyny: 3,
+    druzyny: 6,
     pytania: [
       {
         tekst: 'Jak duży model językowy (np. w ChatGPT czy Copilocie) tworzy odpowiedź?',
@@ -278,10 +278,10 @@ window.ZESTAWY = {
     ]
   },
   g2: {
-    tytul: 'AI w administracji · quiz na koniec',
-    naglowek: 'Quiz · AI w administracji',
+    tytul: 'Quiz 2 · na koniec · AI w administracji (Gdańsk)',
+    naglowek: 'Quiz 2 · AI w administracji',
     motyw: 'neutralny',
-    druzyny: 3,
+    druzyny: 6,
     pytania: [
       {
         tekst: 'Kto odpowiada za pismo przygotowane z pomocą AI?',
