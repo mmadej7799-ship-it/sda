@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12355B">
+<title>Burza mózgów: ekran prowadzącego</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="burza.css?v=1">
+</head>
+<body class="ekran">
+<header class="pas">
+  <div class="logo"><span class="kropka"></span>Burza mózgów <span id="dzien" class="dzien ukryte"></span></div>
+  <div class="prawo"><span id="kod-naglowek" class="wskazowka"></span><span id="status" class="status">Rozłączono</span></div>
+</header>
+<main id="widok"></main>
+<footer id="stopka" class="stopka ukryte"></footer>
+<script src="../quiz/lib/mqtt.min.js"></script>
+<script src="../quiz/lib/qrcode.js"></script>
+<script src="../quiz/wspolne.js?v=20261203"></script>
+<script src="burza-wspolne.js?v=1"></script>
+<script src="ekran.js?v=1"></script>
+</body>
+</html>
