@@ -186,14 +186,13 @@
     else if (M.autor === t) {
       var p = (M.pr || {})[t] || 0;
       h += '<div class="wynik-duzy">' + (p ? '😎' : '🙃') + '</div><h1>' + (p ? 'Państwa AI nabrało ' + p + ' ' + (p === 1 ? 'drużynę' : 'drużyny') + '!' : 'Nikogo nie udało się nabrać') + '</h1>' +
-        '<p class="' + (p ? 'zielony-t' : '') + '"><b>+' + p + ' pkt</b></p>';
+        '';
     } else {
       var g = M.glosy ? M.glosy[t] : null;
       if (g == null) h += '<div class="wynik-duzy">🤷</div><h1>Bez głosu w tej rundzie</h1>';
-      else if (F.indexOf(g) >= 0) h += '<div class="wynik-duzy">🕵️</div><h1 class="zielony-t">Trafione! +2 pkt</h1><p>Kłamstwo zdemaskowane.</p>';
+      else if (F.indexOf(g) >= 0) h += '<div class="wynik-duzy">🕵️</div><h1 class="zielony-t">Trafione!</h1><p>Kłamstwo zdemaskowane.</p>';
       else h += '<div class="wynik-duzy">🙈</div><h1 class="czerwony-t">Nabrało Państwa!</h1><p>Fałsz brzmiał bardzo pewnie. Jak zawsze.</p>';
     }
-    if (M.suma) h += '<p class="wskazowka">Razem w grze: ' + M.suma[t] + ' pkt</p>';
     h += '</div>';
     if (F.length) {
       h += '<div class="glosy">';
@@ -204,10 +203,10 @@
   }
 
   function rysujKoniec(t) {
-    var s = M.suma || [], moje = s[t] || 0, miejsce = 1;
-    s.forEach(function (x) { if (x > moje) miejsce++; });
-    widok.innerHTML = naglowekDruzyny(t) + '<div class="karta" style="text-align:center"><div class="wynik-duzy">' + (miejsce === 1 ? '🏆' : '🎉') + '</div>' +
-      '<h1>' + miejsce + '. miejsce · ' + moje + ' pkt</h1><p>Fałsz z AI brzmi tak samo pewnie jak prawda. Sprawdzamy u źródła, nie po tonie.</p><p class="wskazowka">Dziękujemy za grę!</p></div>';
+    var w = (M.wynik || [])[t] || [0, 0];
+    widok.innerHTML = naglowekDruzyny(t) + '<div class="karta" style="text-align:center"><div class="wynik-duzy">🕵️</div>' +
+      '<h1>Zdemaskowane kłamstwa: ' + w[0] + '</h1><p>Państwa AI nabrało drużyn: ' + w[1] + '</p>' +
+      '<p>Fałsz z AI brzmi tak samo pewnie jak prawda. Sprawdzamy u źródła, nie po tonie.</p><p class="wskazowka">Dziękujemy za grę!</p></div>';
   }
 
   function rysuj() {
@@ -217,7 +216,7 @@
     var t = druzyna();
     if (t == null) { if (ostatniKlucz !== 'wybor') { ostatniKlucz = 'wybor'; rysujWyborDruzyny(); } return; }
     var g = M.glosy ? M.glosy[t] : '', wys = M.wyslane && M.wyslane.indexOf(t) >= 0;
-    var klucz = [M.sesja, t, M.faza, M.nr, M.otwarte, g, M.rozwOk, JSON.stringify(M.falsz || []), wys, potwierdzone(), (M.suma || []).join()].join('|');
+    var klucz = [M.sesja, t, M.faza, M.nr, M.otwarte, g, M.rozwOk, JSON.stringify(M.falsz || []), wys, potwierdzone(), JSON.stringify(M.wynik || [])].join('|');
     if (klucz === ostatniKlucz) return;
     var bylZbior = ostatniKlucz.split('|')[2] === 'zbieranie' && ostatniKlucz.split('|')[1] === String(t);
     ostatniKlucz = klucz;
