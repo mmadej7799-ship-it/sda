@@ -136,3 +136,8 @@ button { cursor: pointer; }
 .czerwony-t { color: var(--czerwony); }
 .info-wyslania { font-weight: 700; color: var(--zielony); margin-top: 8px; }
 .info-wyslania.czeka { color: #a77d00; }
+
+/* pasek logotypów FEP (wymagany na szkoleniu GCUW) */
+.logotypy { background: #fff; text-align: center; padding: 6px 10px; border-bottom: 1px solid #E2E4DE; }
+.logotypy img { max-width: 100%; max-height: 64px; height: auto; vertical-align: middle; }
+.logotypy + .ekran { min-height: calc(100vh - 77px); }
