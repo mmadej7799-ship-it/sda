@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ćwiczenia z AI · GCUW 9.12.2026</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f4f5f2;color:#333}
+header{background:#fff;text-align:center;padding:10px;border-bottom:4px solid #c8dc3c}
+header img{max-width:100%;height:auto;max-height:70px}
+main{max-width:860px;margin:auto;padding:16px}
+h1{font-size:1.5em;color:#555;margin:.5em 0 .2em}
+.intro{background:#fff;border-left:6px solid #e05050;padding:10px 14px}
+.karta{background:#fff;border-left:6px solid #6aaa2a;margin:18px 0;padding:12px 16px;box-shadow:0 1px 3px #0001}
+.karta h2{margin:.2em 0;font-size:1.2em} .karta h2 span{background:#6aaa2a;color:#fff;border-radius:50%;padding:2px 9px;margin-right:4px}
+.karta small{color:#888;font-weight:normal}
+.pliki a{display:inline-block;margin:4px 8px 4px 0;padding:8px 12px;background:#eef4e4;border-radius:6px;color:#2d5a0a;text-decoration:none;font-weight:600}
+.et{margin:.6em 0 .2em;font-weight:600}
+pre{white-space:pre-wrap;background:#f7f7f4;border:1px solid #ddd;padding:10px;font-family:inherit;font-size:.95em}
+button{background:#2d7fc1;color:#fff;border:0;border-radius:6px;padding:9px 14px;font-size:1em;cursor:pointer}
+.uwaga{color:#8a5a00;font-size:.93em}
+.wszystko{text-align:center;margin:20px}
+footer{text-align:center;color:#888;font-size:.85em;padding:20px}
+</style></head><body>
+<header><img src="logotypy_fep.png" alt="Fundusze Europejskie dla Pomorza, Rzeczpospolita Polska, Unia Europejska, Urząd Marszałkowski Województwa Pomorskiego"></header>
+<main>
+<h1>Ćwiczenia z AI · 9 grudnia 2026</h1>
+<p>Szkolenie „Bezpieczne i odpowiedzialne wykorzystanie AI w administracji publicznej”, Gdańskie Centrum Usług Wspólnych.</p>
+<div class="intro"><b>Zanim Państwo wkleją cokolwiek do AI:</b> wszystkie dane w plikach są fikcyjne, ale traktujemy je jak prawdziwe. Nazwiska, nazwy jednostek, numery rachunków i sprawy prywatne zamieniamy na znaczniki [OSOBA], [JEDNOSTKA]. AI pisze szkic, człowiek sprawdza i podpisuje.</div>
+<p class="wszystko"><a class="pliki" href="pliki/Pliki_do_cwiczen_9-12.zip" download style="display:inline-block;padding:10px 16px;background:#6aaa2a;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">⬇️ Pobierz wszystkie pliki (ZIP)</a></p>
+<section class="karta"><h2><span>A</span> Jeden mail do wielu jednostek <small>· 10 min</small></h2>
+<p class="pliki"><a href="pliki/Plik_A_braki_jednostek.docx" download>📄 Plik Word</a> <a href="pliki/Plik_A_braki_jednostek.pdf" target="_blank">📕 PDF</a></p>
+<p class="et">Polecenie do skopiowania:</p><pre id="pA">Napisz jeden szablon maila do jednostek z polami [JEDNOSTKA], [BRAKI], [TERMIN] z prośbą o uzupełnienie dokumentów za listopad. Potem wypełnij go dla jednostek z tabeli, które mają braki. Ton uprzejmy, maks. 80 słów. Nie wymyślaj braków ani terminów.
+
+TABELA: [tu wklejamy tabelę bez nazwisk i numerów rachunków]</pre>
+<button onclick="kopiuj('pA',this)">Kopiuj polecenie</button>
+<p class="uwaga">⚠️ Sprawdzamy, kto naprawdę ma braki i jakie są terminy. Numer rachunku, nazwisko i urlop dyrektora nie trafiają do AI.</p></section>
+<section class="karta"><h2><span>B</span> Odpowiedź z podstawą prawną <small>· 20 min</small></h2>
+<p class="pliki"><a href="pliki/Plik_B_pytanie_o_termin_wyplaty.docx" download>📄 Plik Word</a> <a href="pliki/Plik_B_pytanie_o_termin_wyplaty.pdf" target="_blank">📕 PDF</a></p>
+<p class="et">Polecenie do skopiowania:</p><pre id="pB">Jesteś pracownikiem działu płac. Odpowiedz pracownikowi, kiedy dostanie grudniową wypłatę. Regulamin: wypłata 25. dnia miesiąca. Opieraj się wyłącznie na przepisie poniżej. Jeśli czegoś w nim nie ma, napisz BRAK W ŹRÓDLE. Maks. 5 zdań.
+
+PRZEPIS: [tu wklejamy art. 85 § 1–3 KP z pliku B]
+PYTANIE: [tu wklejamy pytanie bez danych osobowych]</pre>
+<button onclick="kopiuj('pB',this)">Kopiuj polecenie</button>
+<p class="uwaga">⚠️ Datę sprawdzamy w kalendarzu i w ustawie o dniach wolnych od pracy (ISAP). Sprawy prywatne pracownika nie trafiają do AI.</p></section>
+<section class="karta"><h2><span>C</span> Sprawdzamy księgowanie wyciągów <small>· 20 min</small></h2>
+<p class="pliki"><a href="pliki/Plik_C_ksiegowanie_wyciagow.docx" download>📄 Plik Word</a> <a href="pliki/Plik_C_ksiegowanie_wyciagow.pdf" target="_blank">📕 PDF</a></p>
+<p class="et">Polecenie do skopiowania:</p><pre id="pC">Porównaj zaksięgowane operacje z zasadami klasyfikacji. Wypisz wszystkie niezgodności: paragraf, rozdział, duplikaty, różnice między kwotą z wyciągu a kwotą zaksięgowaną. Wynik: tabela „Lp. · co jest nie tak · jak poprawić”. Niczego nie poprawiaj sam i nie zgaduj.
+
+ZASADY: [tu wklejamy zasady]
+OPERACJE: [tu wklejamy tabelę operacji]</pre>
+<button onclick="kopiuj('pC',this)">Kopiuj polecenie</button>
+<p class="uwaga">⚠️ Każdą uwagę AI sprawdzamy w tabeli. Prawdziwych wyciągów z programu nie wklejamy do bezpłatnych narzędzi.</p></section>
+<section class="karta"><h2><span>D</span> Instrukcja rozliczania faktury <small>· 15 min</small></h2>
+<p class="pliki"><a href="pliki/Plik_D_notatki_do_instrukcji.docx" download>📄 Plik Word</a> <a href="pliki/Plik_D_notatki_do_instrukcji.pdf" target="_blank">📕 PDF</a></p>
+<p class="et">Polecenie do skopiowania:</p><pre id="pD">Z notatek poniżej napisz instrukcję rozliczania faktury krok po kroku (maks. 1 strona) i listę kontrolną dla jednostki. Jeśli notatki są sprzeczne albo czegoś brakuje, nie wybieraj sam: wypisz pytania do kierownika.
+
+NOTATKI: [tu wklejamy notatki bez imion]</pre>
+<button onclick="kopiuj('pD',this)">Kopiuj polecenie</button>
+<p class="uwaga">⚠️ Instrukcję zatwierdza kierownik, nie AI.</p></section>
+<section class="karta"><h2><span>E</span> Raport i plan tygodnia <small>· 10 min</small></h2>
+<p class="pliki"><a href="pliki/Plik_E_raport_i_plan_tygodnia.docx" download>📄 Plik Word</a> <a href="pliki/Plik_E_raport_i_plan_tygodnia.pdf" target="_blank">📕 PDF</a></p>
+<p class="et">Polecenie do skopiowania:</p><pre id="pE">Z notatek poniżej napisz krótki raport dla kierownika (5 punktów) i plan tygodnia 14–18.12.2026 (pon.–pt.). Nie zmieniaj statusów zadań: „prawie” i „czekam” to nie „zrobione”. Nie zmieniaj liczb.
+
+NOTATKI: [tu wklejamy notatki]</pre>
+<button onclick="kopiuj('pE',this)">Kopiuj polecenie</button>
+<p class="uwaga">⚠️ Sprawdzamy statusy, liczby i dni tygodnia. Raport podpisuje autor.</p></section>
+
+</main><footer>Opracował: trener Michał Madej · dane fikcyjne</footer>
+<script>
+function kopiuj(id,b){const t=document.getElementById(id).innerText;
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Skopiowano ✓';setTimeout(()=>b.textContent='Kopiuj polecenie',2000)}).catch(()=>{const r=document.createRange();r.selectNode(document.getElementById(id));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');b.textContent='Skopiowano ✓'})}
+</script></body></html>
