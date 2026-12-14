@@ -16,7 +16,7 @@ Otwórz `index.html` w przeglądarce (albo uruchom `python3 -m http.server` i we
 - Dodawanie, usuwanie i zmiana kolejności pozycji
 - Automatyczny zapis w przeglądarce (localStorage)
 - **Pobierz Word (DOCX)** (menu „Plik”) — edytowalny dokument Word dla CV i listu: prawdziwe nagłówki i punktory, kolor akcentu, zdjęcie; generowany w przeglądarce bez bibliotek (`docx.js`)
-- Eksport/import danych do pliku JSON — tak przeniesiesz CV między urządzeniami
+- **Zapisz / Wczytaj kopię danych** (menu „Plik”) — plik JSON ze wszystkimi danymi; tak przeniesiesz CV między urządzeniami albo zrobisz kopię zapasową
 - **Pobierz PDF**: w wersji lokalnej otwiera okno drukowania (wybierz „Zapisz jako PDF”; tekst w PDF da się zaznaczać). W wersji opublikowanej na claude.ai PDF jest generowany w przeglądarce (html2pdf.js) i zapisywany jako plik
 - **List motywacyjny** (przełącznik „CV / List” w nagłówku):
   - dane nadawcy, kolor i szablon pobierane z CV

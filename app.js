@@ -1282,7 +1282,7 @@
   $('#btn-start-empty').addEventListener('click', clearAll);
 
   $('#btn-export').addEventListener('click', () => {
-    saveFile(`${fileBase()}.json`, JSON.stringify(state, null, 2));
+    saveFile(`${fileBase(t('backupFile'))}.json`, JSON.stringify(state, null, 2));
   });
 
   $('#btn-import').addEventListener('change', async (ev) => {

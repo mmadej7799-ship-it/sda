@@ -24,13 +24,14 @@
           <option value="uk">UA</option>
           <option value="en">EN</option>
         </select>
-        <button type="button" id="btn-more" class="btn btn-ghost only-narrow" aria-expanded="false" aria-controls="menu" data-i18n="file">Plik ▾</button>
+        <button type="button" id="btn-more" class="btn btn-ghost" aria-expanded="false" aria-controls="menu" data-i18n="file">Plik ▾</button>
         <div id="menu" class="menu">
-          <button type="button" id="btn-sample" class="btn btn-ghost" data-i18n="sample">Wczytaj przykład</button>
-          <label class="btn btn-ghost" for="btn-import" data-i18n="import">Import JSON</label>
+          <button type="button" id="btn-docx" class="btn btn-ghost"><span data-i18n="docx">Pobierz Word (DOCX)</span><span class="menu-hint" data-i18n="docxHint">Edytowalny dokument, dobrze czytany przez systemy rekrutacyjne</span></button>
+          <button type="button" id="btn-export" class="btn btn-ghost"><span data-i18n="export">Zapisz kopię danych</span><span class="menu-hint" data-i18n="exportHint">Plik do przeniesienia CV na inne urządzenie albo na zapas</span></button>
+          <label class="btn btn-ghost" for="btn-import"><span data-i18n="import">Wczytaj kopię danych</span><span class="menu-hint" data-i18n="importHint">Otwórz kopię zapisaną wcześniej</span></label>
           <input type="file" id="btn-import" accept="application/json,.json" hidden>
-          <button type="button" id="btn-docx" class="btn btn-ghost" data-i18n="docx">Pobierz Word (DOCX)</button>
-          <button type="button" id="btn-export" class="btn btn-ghost" data-i18n="export">Eksport JSON</button>
+          <hr class="menu-sep">
+          <button type="button" id="btn-sample" class="btn btn-ghost" data-i18n="sample">Wczytaj przykład</button>
           <button type="button" id="btn-reset" class="btn btn-ghost btn-danger" data-i18n="reset">Wyczyść</button>
         </div>
         <button type="button" id="btn-pdf" class="btn btn-primary"><span class="long" data-i18n="pdfVerb">Pobierz</span> PDF</button>
