@@ -7,7 +7,7 @@
     'fullName', 'title', 'email', 'phone', 'location', 'website',
     'summary', 'interests', 'consent',
   ];
-  const TEMPLATES = ['modern', 'classic', 'minimal', 'bold'];
+  const TEMPLATES = ['modern', 'classic', 'minimal', 'bold', 'infographic', 'elegant', 'compact'];
   const HTML2PDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
   // GoatCounter site code (the "NAME" in NAME.goatcounter.com). Empty = no counting.
   // Only page views and PDF clicks are sent, never anything typed into the form.
@@ -418,6 +418,122 @@
     ? `<p class="consent">${esc(state.consent)}</p>` : '');
   const summaryHtml = () => (state.summary.trim() ? `<p>${esc(state.summary)}</p>` : '');
 
+
+  // Light tints of the accent (share of accent over white) as CSS variables.
+  // Computed here because the in-browser PDF renderer cannot parse color-mix().
+  const TINTS = [8, 12, 25, 30, 45];
+  function setAccent(el) {
+    el.style.setProperty('--accent', state.accent);
+    const rgb = [1, 3, 5].map((i) => parseInt(state.accent.slice(i, i + 2), 16));
+    TINTS.forEach((pct) => {
+      const mixed = rgb.map((c) => Math.round(255 + (c - 255) * pct / 100));
+      el.style.setProperty(`--tint-${pct}`, `rgb(${mixed.join(', ')})`);
+    });
+  }
+
+  // ---------- Icons and infographic parts ----------
+
+  // Line icons (24×24). Colours are written into each SVG instead of taken
+  // from CSS, because the in-browser PDF renderer draws SVG without page styles.
+  const ICON_PATHS = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.2v.01M12 17v-6.5M12 13.5a2.5 2.5 0 0 1 5 0V17"/>',
+    github: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    cap: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5"/>',
+    award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    chat: '<path d="M4 5h11v8H9l-5 3.5z"/><path d="M15 9h5v8.5L16.5 15H11v-2"/>',
+    heart: '<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
+  };
+  const icon = (name, color, size = 14) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+
+  const websiteIcon = (url) => (/linkedin\.com/i.test(url) ? 'linkedin' : /github\.com/i.test(url) ? 'github' : 'globe');
+
+  // Contact details as icon + text rows.
+  function contactIcons(color) {
+    const rows = [
+      ['phone', state.phone], ['mail', state.email], ['pin', state.location],
+      [websiteIcon(state.website), state.website],
+    ].filter(([, v]) => v.trim());
+    return rows.length
+      ? `<ul class="ig-contact">${rows.map(([ic, v]) => `<li><span class="ig-ico">${icon(ic, color)}</span><span>${esc(v.trim())}</span></li>`).join('')}</ul>`
+      : '';
+  }
+
+  // Section with an icon badge in front of the title.
+  const iconSection = (ic, title, body) => (body ? `
+    <section class="section">
+      <h2 class="section-title"><span class="ig-badge">${icon(ic, '#ffffff', 13)}</span>${esc(title)}</h2>
+      ${body}
+    </section>` : '');
+
+  // Skills as rings filled to the level (1–5); without levels, as tags.
+  function skillRings() {
+    const skills = filled(state.skills, ['name']);
+    if (!state.skillBars || !skills.length) return skillsHtml();
+    const C = 2 * Math.PI * 20;
+    return `<div class="rings">${skills.map((s) => {
+      const level = Math.min(5, Math.max(1, Number(s.level) || 3));
+      return `
+        <div class="ring">
+          <svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+            <circle cx="24" cy="24" r="20" fill="none" stroke="${state.accent}" stroke-width="5" stroke-linecap="round"
+              stroke-dasharray="${(C * level / 5).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 24 24)"/>
+            <text x="24" y="28.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b" font-family="Source Sans 3, Arial, sans-serif">${level}/5</text>
+          </svg>
+          <span class="ring-name">${esc(s.name.trim())}</span>
+        </div>`;
+    }).join('')}</div>`;
+  }
+
+  // Languages with six dots for A1…C2 (native fills all six).
+  const CEFR_DOTS = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6, ojczysty: 6 };
+  function languageDots() {
+    return filled(state.languages, ['name']).map((l) => {
+      const on = CEFR_DOTS[l.level] || 0;
+      return `
+        <div class="lang-dots">
+          <div class="entry-head"><span>${esc(l.name)}</span><span class="entry-date">${esc(l.level === 'ojczysty' ? d('native') : l.level)}</span></div>
+          <div class="dots">${Array.from({ length: 6 }, (_, i) => `<span class="${i < on ? 'on' : ''}"></span>`).join('')}</div>
+        </div>`;
+    }).join('');
+  }
+
+  // Entries with the date in a left column (used by the Elegant template).
+  function gutterEntries(items) {
+    return items.map((it) => `
+      <div class="g-entry">
+        <div class="g-date">${esc(it.date)}</div>
+        <div class="g-body">
+          <div class="entry-title">${esc(it.title)}</div>
+          ${it.sub ? `<div class="entry-sub">${esc(it.sub)}</div>` : ''}
+          ${it.bullets?.length ? `<ul>${it.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+        </div>
+      </div>`).join('');
+  }
+  const spanOf = (e) => [e.start, e.end].map((s) => (s || '').trim()).filter(Boolean).join(' – ');
+  const elegantExperience = () => gutterEntries(filled(state.experience, ['role', 'company']).map((e) => ({
+    title: e.role, sub: e.company, date: spanOf(e),
+    bullets: (e.description || '').split('\n').map((l) => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean),
+  })));
+  const elegantEducation = () => gutterEntries(filled(state.education, ['school', 'degree']).map((e) => ({
+    title: e.school, sub: e.degree, date: spanOf(e),
+  })));
+  function elegantCertificates() {
+    const certs = filled(state.certificates, ['name', 'issuer']);
+    const { label } = certSection(certs, DOC[state.docLang]);
+    return gutterEntries(certs.map((c) => ({
+      title: c.name, sub: [label(c), (c.issuer || '').trim()].filter(Boolean).join(' · '), date: (c.date || '').trim(),
+    })));
+  }
+  const inlineList = (items) => (items.length ? `<p class="inline-list">${items.map(esc).join('<span class="sep">·</span>')}</p>` : '');
+
   const templates = {
     modern: () => `
       <aside class="sidebar">
@@ -504,6 +620,80 @@
         </aside>
       </div>
       <div class="foot">${consentHtml()}</div>`,
+
+    // Icons for contact details and sections, skill rings, language dots.
+    infographic: () => `
+      <header class="ig-head">
+        ${state.photo ? `<div class="ig-photo">${photoHtml()}</div>` : ''}
+        <div class="ig-id">
+          <h1 class="name">${esc(state.fullName)}</h1>
+          <div class="role">${esc(state.title)}</div>
+        </div>
+      </header>
+      ${contactIcons(state.accent)}
+      <div class="ig-cols">
+        <div class="ig-main">
+          ${iconSection('user', d('profile'), summaryHtml())}
+          ${iconSection('briefcase', d('experience'), experienceHtml())}
+          ${iconSection('cap', d('education'), educationHtml())}
+          ${iconSection('award', certHeading(), certificatesHtml())}
+        </div>
+        <aside class="ig-side">
+          ${iconSection('star', d('skills'), skillRings())}
+          ${iconSection('chat', d('languages'), languageDots())}
+          ${iconSection('heart', d('interests'), interestsHtml())}
+        </aside>
+      </div>
+      ${consentHtml()}`,
+
+    // Centred serif letterhead with fine rules; dates in a left column.
+    elegant: () => {
+      const contact = [state.email, state.phone, state.location, state.website].map((s) => s.trim()).filter(Boolean);
+      const skills = filled(state.skills, ['name']).map((s) => s.name.trim());
+      const langs = filled(state.languages, ['name'])
+        .map((l) => `${l.name.trim()} (${l.level === 'ojczysty' ? d('native') : l.level})`);
+      const interests = state.interests.split(',').map((x) => x.trim()).filter(Boolean);
+      return `
+        <header class="el-head">
+          ${photoHtml()}
+          <h1 class="name">${esc(state.fullName)}</h1>
+          <div class="role">${esc(state.title)}</div>
+          ${inlineList(contact)}
+        </header>
+        ${section(d('profile'), summaryHtml())}
+        ${section(d('experience'), elegantExperience())}
+        ${section(d('education'), elegantEducation())}
+        ${section(certHeading(), elegantCertificates())}
+        ${section(d('skills'), inlineList(skills))}
+        ${section(d('languages'), inlineList(langs))}
+        ${section(d('interests'), inlineList(interests))}
+        ${consentHtml()}`;
+    },
+
+    // Dense layout to fit long experience on one page.
+    compact: () => `
+      <header class="cp-head">
+        ${photoHtml()}
+        <div class="cp-id">
+          <h1 class="name">${esc(state.fullName)}</h1>
+          <div class="role">${esc(state.title)}</div>
+        </div>
+        ${contactList()}
+      </header>
+      <div class="cp-cols">
+        <div class="cp-main">
+          ${section(d('profile'), summaryHtml())}
+          ${section(d('experience'), experienceHtml())}
+          ${section(d('education'), educationHtml())}
+          ${section(certHeading(), certificatesHtml())}
+        </div>
+        <aside class="cp-side">
+          ${section(d('skills'), skillsHtml())}
+          ${section(d('languages'), languagesHtml())}
+          ${section(d('interests'), interestsHtml())}
+        </aside>
+      </div>
+      ${consentHtml()}`,
   };
 
   function isEmpty() {
@@ -523,14 +713,16 @@
   function renderLetter() {
     const L = state.letter;
     letterSheet.className = `sheet letter tpl-${state.template}`;
-    letterSheet.style.setProperty('--accent', state.accent);
+    setAccent(letterSheet);
     letterForm.elements.date.placeholder = todayLine();
     if (letterEmpty()) {
       letterSheet.innerHTML = `<p class="empty">${esc(t('emptyLetter'))}</p>`;
       return;
     }
-    const contact = [state.email, state.phone, state.location, state.website]
-      .map((s) => s.trim()).filter(Boolean).map(esc).join('<br>');
+    const contact = state.template === 'infographic'
+      ? contactIcons(state.accent)
+      : [state.email, state.phone, state.location, state.website]
+        .map((s) => s.trim()).filter(Boolean).map(esc).join('<br>');
     const to = [
       L.recipient.trim() && `<strong>${esc(L.recipient.trim())}</strong>`,
       L.company.trim() && `<strong>${esc(L.company.trim())}</strong>`,
@@ -560,7 +752,7 @@
   function render() {
     renderLetter();
     cv.className = `sheet cv tpl-${state.template}`;
-    cv.style.setProperty('--accent', state.accent);
+    setAccent(cv);
     cv.innerHTML = isEmpty()
       ? `<p class="empty">${esc(t('emptyCv'))}</p>`
       : templates[state.template]();

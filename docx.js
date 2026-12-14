@@ -207,10 +207,10 @@ window.CVDocx = (() => {
     const accent = state.accent.replace('#', '').toUpperCase();
     return {
       accent,
-      font: state.template === 'classic' ? 'Cambria' : 'Calibri',
+      font: ['classic', 'elegant'].includes(state.template) ? 'Cambria' : 'Calibri',
       // "Bold" puts the header on a coloured band, so the name turns white.
       band: state.template === 'bold' ? accent : null,
-      nameColor: state.template === 'bold' ? 'FFFFFF' : state.template === 'minimal' ? '1E293B' : accent,
+      nameColor: state.template === 'bold' ? 'FFFFFF' : ['minimal', 'elegant'].includes(state.template) ? '1E293B' : accent,
       lang: LANG_TAG[state.docLang] || 'pl-PL',
     };
   }
