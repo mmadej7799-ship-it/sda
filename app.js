@@ -11,7 +11,7 @@
   // CVs follow the new palette; colours picked with the custom picker are kept.
   const RETIRED_ACCENTS = {
     '#2563eb': '#3b5b7d', '#1e3a8a': '#1f3a5f', '#0f766e': '#2f6b6b', '#15803d': '#2e5e4e',
-    '#b91c1c': '#7a3b45', '#be185d': '#7a3b45', '#7c3aed': '#5e4b6e', '#c2410c': '#8a5a44',
+    '#b91c1c': '#7a3b45', '#7c3aed': '#5e4b6e', '#c2410c': '#8a5a44',
     '#334155': '#3f4a56',
   };
   const TEMPLATES = ['modern', 'classic', 'minimal', 'bold', 'infographic', 'elegant', 'compact'];

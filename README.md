@@ -11,7 +11,7 @@ Otwórz `index.html` w przeglądarce (albo uruchom `python3 -m http.server` i we
 - Formularz z podglądem CV na żywo (format A4, skalowany do szerokości ekranu)
 - Na telefonie: zakładki **Edycja / Podgląd** na dole ekranu, zwijane sekcje formularza, duże pola dotykowe
 - Sekcje: dane osobowe, zdjęcie, podsumowanie, doświadczenie, wykształcenie, certyfikaty i kursy (przełącznik Certyfikat / Kurs przy każdym wpisie; nagłówek „Certyfikaty”, „Kursy” albo „Certyfikaty i kursy” zależnie od wpisów), umiejętności (z poziomem), języki, zainteresowania, klauzula RODO
-- 7 szablonów (Nowoczesny, Klasyczny, Minimalny, Wyrazisty, Infografika, Elegancki, Kompaktowy) i 12 stonowanych kolorów akcentu plus własny (m.in. stalowy niebieski, granatowy, burgund, beżowy, szarobeżowy, popielaty, grafitowy — każdy czytelny z białym tekstem)
+- 7 szablonów (Nowoczesny, Klasyczny, Minimalny, Wyrazisty, Infografika, Elegancki, Kompaktowy) i 14 kolorów akcentu plus własny (m.in. stalowy niebieski, granatowy, burgund, malinowy, beżowy, szarobeżowy, popielaty, grafitowy, czarny — każdy czytelny z białym tekstem)
   - Infografika: ikonki przy telefonie, e-mailu, miejscowości i stronie (LinkedIn i GitHub rozpoznawane po adresie), ikonki sekcji, umiejętności jako pierścienie, języki jako kropki A1–C2
 - Dodawanie, usuwanie i zmiana kolejności pozycji
 - Automatyczny zapis w przeglądarce (localStorage)
