@@ -295,7 +295,7 @@ input[type=range] { width: 100%; height: var(--tap); accent-color: var(--brand);
 .pane-preview { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); display: flex; flex-direction: column; gap: 14px; }
 .look { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
 .look fieldset, .docswitch { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; min-width: 0; }
-.look .segmented, .look .swatches { flex-wrap: wrap; }
+.look .segmented, .look .swatches { flex-wrap: wrap; position: relative; }
 .docswitch { margin: 0 auto 0 8px; }
 .look legend { float: left; margin-right: 6px; font-size: .8rem; font-weight: 500; color: var(--muted); }
 .segmented { background: var(--surface); border: 1px solid var(--line) !important; border-radius: 10px; padding: 3px !important; gap: 2px !important; }
@@ -721,16 +721,40 @@ textarea[readonly] { opacity: .75; }
 @media (max-width: 520px) {
   .grid { grid-template-columns: 1fr; }
   .grid-compact { grid-template-columns: 1fr; gap: 8px; }
-  .look { flex-direction: column; align-items: stretch; }
-  .look .segmented { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr 1fr; }
-  .look .segmented span { padding: 7px 4px; font-size: .8rem; }
-  .look .segmented label { text-align: center; }
+  /* Templates and colours each become one row that scrolls sideways, so the
+     CV preview starts near the top of the screen. */
+  .look { flex-direction: column; align-items: stretch; gap: 10px; }
+  .look .segmented, .look .swatches {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .look .segmented::-webkit-scrollbar, .look .swatches::-webkit-scrollbar { display: none; }
+  /* A fieldset does not shrink below its content on its own: pin it to the screen width. */
+  .look .segmented, .look .swatches { width: 100%; max-width: 100%; min-width: 0; }
+  .look .segmented label { flex: none; }
+  .look .segmented span { padding: 8px 12px; white-space: nowrap; }
+  .look .swatches { padding: 4px 3px; }
+  .look .swatches label { flex: none; }
+  .look .swatches legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .brand { display: none; }
-  .docswitch { margin-left: 0; }
-  .topbar-inner { gap: 8px; }
+  .docswitch { margin-left: 0; flex: none; }
+  .topbar-inner { gap: 6px; }
   #btn-pdf { padding-inline: 12px; }
   #btn-pdf .long { display: none; }
   .lang-select { padding-inline: 6px 22px !important; }
+}
+/* Narrowest phones (320–380 px): tighter header, menu button as an icon. */
+@media (max-width: 380px) {
+  .docswitch.segmented { padding: 2px !important; }
+  .docswitch input + span { padding: 7px 8px; font-size: .8rem; }
+  .lang-select { min-height: 36px !important; padding: 4px 18px 4px 6px !important; font-size: .8rem !important; background-position: right 2px center; }
+  #btn-more { min-width: 36px; padding-inline: 8px; font-size: 0; }
+  #btn-more::before { content: "☰"; font-size: 1.15rem; }
+  #btn-pdf { min-height: 36px; padding-inline: 10px; }
+  .actions { gap: 4px; }
 }
 @media (max-width: 900px) {
   .docswitch .long { display: none; }

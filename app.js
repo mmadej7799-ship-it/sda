@@ -282,6 +282,16 @@
     });
     accentCustom.value = state.accent;
     accentCustom.parentElement.style.boxShadow = matched ? '' : '0 0 0 2px var(--fg)';
+    // On phones both pickers scroll sideways: keep the chosen option in view.
+    requestAnimationFrame(() => {
+      [$('#template-picker input:checked'), $('#accent-picker input:checked')].forEach((input) => {
+        const label = input?.closest('label');
+        const row = label?.parentElement;
+        if (!label || row.scrollWidth <= row.clientWidth) return;
+        const target = label.offsetLeft - (row.clientWidth - label.offsetWidth) / 2;
+        row.scrollLeft = Math.max(0, target);
+      });
+    });
   }
 
   function readForm() {
