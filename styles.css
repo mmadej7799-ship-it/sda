@@ -538,7 +538,8 @@ textarea[readonly] { opacity: .75; }
   border-bottom: 3px double var(--accent);
 }
 .cv.tpl-elegant .photo { width: 78px; height: 78px; margin-bottom: 10px; }
-.cv.tpl-elegant .name { font-size: 25pt; font-weight: 400; text-transform: uppercase; letter-spacing: .2em; line-height: 1.15; }
+/* Wider tracking makes text extractors (and ATS) read the name letter by letter. */
+.cv.tpl-elegant .name { font-size: 25pt; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; word-spacing: .15em; line-height: 1.15; }
 .cv.tpl-elegant .role { margin-top: 6px; font-style: italic; font-size: 12pt; color: var(--accent); }
 .cv.tpl-elegant .inline-list { margin: 0; }
 .cv.tpl-elegant .el-head .inline-list { margin-top: 8px; font-size: 9.5pt; color: #475569; }
@@ -598,7 +599,7 @@ textarea[readonly] { opacity: .75; }
 .letter.tpl-infographic .lh { align-items: center; border-bottom: 0; padding: 18px 20px; border-radius: 12px; background: var(--tint-8); }
 .letter.tpl-elegant { font-family: var(--font-cv-serif); }
 .letter.tpl-elegant .lh { flex-direction: column; align-items: center; text-align: center; gap: 8px; border-bottom: 3px double var(--accent); border-top: 3px double var(--accent); padding: 16px 0; }
-.letter.tpl-elegant .lh-name { font-weight: 400; text-transform: uppercase; letter-spacing: .2em; color: #1e293b; }
+.letter.tpl-elegant .lh-name { font-weight: 400; text-transform: uppercase; letter-spacing: .08em; word-spacing: .15em; color: #1e293b; }
 .letter.tpl-elegant .lh-role { font-style: italic; color: var(--accent); }
 .letter.tpl-elegant .lh-contact { text-align: center; }
 .letter.tpl-compact { border-top: 8px solid var(--accent); }
