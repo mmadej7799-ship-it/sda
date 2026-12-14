@@ -378,7 +378,7 @@ textarea[readonly] { opacity: .75; }
 
 /* ---------- Paper sheets (CV and letter) ---------- */
 .sheet {
-  --accent: #2563eb;
+  --accent: #3b5b7d;
   width: 794px; /* A4 at 96 dpi; scaled down by JS to fit narrow screens */
   min-height: 1123px;
   background: #ffffff;

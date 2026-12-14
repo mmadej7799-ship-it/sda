@@ -7,6 +7,13 @@
     'fullName', 'title', 'email', 'phone', 'location', 'website',
     'summary', 'interests', 'consent',
   ];
+  // Earlier, brighter preset colours mapped to their muted replacements, so saved
+  // CVs follow the new palette; colours picked with the custom picker are kept.
+  const RETIRED_ACCENTS = {
+    '#2563eb': '#3b5b7d', '#1e3a8a': '#1f3a5f', '#0f766e': '#2f6b6b', '#15803d': '#2e5e4e',
+    '#b91c1c': '#7a3b45', '#be185d': '#7a3b45', '#7c3aed': '#5e4b6e', '#c2410c': '#8a5a44',
+    '#334155': '#3f4a56',
+  };
   const TEMPLATES = ['modern', 'classic', 'minimal', 'bold', 'infographic', 'elegant', 'compact'];
   const HTML2PDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
   // GoatCounter site code (the "NAME" in NAME.goatcounter.com). Empty = no counting.
@@ -35,7 +42,7 @@
     consentEnabled: true, consent: DOC[lang].consent,
     skillBars: true,
     experience: [], education: [], certificates: [], skills: [], languages: [],
-    template: 'modern', accent: '#2563eb',
+    template: 'modern', accent: '#3b5b7d',
     letter: emptyLetter(lang),
     doc: 'cv',
     uiLang: lang,
@@ -83,7 +90,9 @@
     });
     if (typeof data.photo === 'string' && /^data:image\//.test(data.photo)) out.photo = data.photo;
     if (TEMPLATES.includes(data.template)) out.template = data.template;
-    if (typeof data.accent === 'string' && /^#[0-9a-f]{6}$/i.test(data.accent)) out.accent = data.accent;
+    if (typeof data.accent === 'string' && /^#[0-9a-f]{6}$/i.test(data.accent)) {
+      out.accent = RETIRED_ACCENTS[data.accent.toLowerCase()] || data.accent;
+    }
     out.consentEnabled = data.consentEnabled !== false;
     out.skillBars = data.skillBars !== false;
     const letter = data.letter && typeof data.letter === 'object' ? data.letter : {};
