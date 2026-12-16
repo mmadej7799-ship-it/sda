@@ -5,6 +5,7 @@ Default: an HTML fragment for publishing as a claude.ai Artifact (the host
 adds <html>/<head>/<body>). With --standalone DEST: a complete page with the
 CSS and JS inlined, ready to upload to any static host (e.g. GitHub Pages)."""
 import pathlib
+import shutil
 import re
 import sys
 
@@ -28,6 +29,8 @@ if len(sys.argv) > 2 and sys.argv[1] == "--standalone":
     dest = pathlib.Path(sys.argv[2])
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(page, encoding="utf-8")
+    # The ATS PDF loads its font from fonts/ next to the page.
+    shutil.copytree(root / "fonts", dest.parent / "fonts", dirs_exist_ok=True)
     print(dest)
     sys.exit(0)
 

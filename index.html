@@ -26,6 +26,10 @@
         </select>
         <button type="button" id="btn-more" class="btn btn-ghost" aria-expanded="false" aria-controls="menu" data-i18n="file">Plik ▾</button>
         <div id="menu" class="menu">
+          <button type="button" id="btn-ats-menu" class="btn btn-ghost"><span data-i18n="atsCheck">Sprawdź CV pod ATS</span><span class="menu-hint" data-i18n="atsCheckHint">Ocena, lista poprawek i słowa kluczowe z ogłoszenia</span></button>
+          <label class="btn btn-ghost" for="cv-file"><span data-i18n="importCv">Wczytaj CV z pliku</span><span class="menu-hint" data-i18n="importCvHint">PDF lub Word — aplikacja przeniesie treść do szablonu</span></label>
+          <input type="file" id="cv-file" accept=".pdf,.docx,.odt,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" hidden>
+          <hr class="menu-sep">
           <button type="button" id="btn-docx" class="btn btn-ghost"><span data-i18n="docx">Pobierz Word (DOCX)</span><span class="menu-hint" data-i18n="docxHint">Edytowalny dokument, dobrze czytany przez systemy rekrutacyjne</span></button>
           <button type="button" id="btn-export" class="btn btn-ghost"><span data-i18n="export">Zapisz kopię danych</span><span class="menu-hint" data-i18n="exportHint">Plik do przeniesienia CV na inne urządzenie albo na zapas</span></button>
           <label class="btn btn-ghost" for="btn-import"><span data-i18n="import">Wczytaj kopię danych</span><span class="menu-hint" data-i18n="importHint">Otwórz kopię zapisaną wcześniej</span></label>
@@ -55,6 +59,10 @@
           </select>
         </label>
         <p class="hint" data-i18n="docLangHint">Może być inny niż język interfejsu, np. CV po polsku dla polskiego pracodawcy.</p>
+      </div>
+      <div class="ats-strip">
+        <button type="button" id="btn-ats" class="btn btn-small"><span class="ats-strip-mark" aria-hidden="true">✓</span><span data-i18n="atsBtn">Sprawdź pod ATS</span></button>
+        <label class="btn btn-small btn-ghost" for="cv-file" data-i18n="importCvShort">Wczytaj CV z pliku</label>
       </div>
 
       <details class="card" open>
@@ -275,6 +283,49 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <div id="choice" class="dialog" role="dialog" aria-modal="true" aria-labelledby="choice-title" hidden>
+    <div class="dialog-box">
+      <p id="choice-title" class="choice-title"></p>
+      <div class="choice-list" id="choice-list"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-choice="" data-i18n="cancel">Anuluj</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="busy" class="busy" role="status" aria-live="polite" hidden>
+    <span class="spinner" aria-hidden="true"></span><span id="busy-text"></span>
+  </div>
+
+  <div id="ats-panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="ats-title" hidden>
+    <div class="panel-box">
+      <header class="panel-head">
+        <h2 id="ats-title" data-i18n="atsTitle">Sprawdzenie CV pod ATS</h2>
+        <button type="button" class="icon-btn" id="ats-close" data-i18n-attr="aria-label:close">✕</button>
+      </header>
+      <div class="panel-body">
+        <div class="ats-score">
+          <div class="ats-ring" id="ats-ring"><span id="ats-score">0</span></div>
+          <div>
+            <p class="ats-verdict" id="ats-verdict"></p>
+            <p class="hint" data-i18n="atsNote">Sprawdzenie według zasad, których używają systemy rekrutacyjne. To nie jest odpowiedź prawdziwego systemu ATS.</p>
+          </div>
+        </div>
+        <ul class="ats-list" id="ats-list"></ul>
+        <section class="ats-kw">
+          <label><span data-i18n="atsAdLabel">Treść ogłoszenia (do porównania słów kluczowych)</span>
+            <textarea id="ats-ad" rows="5" data-i18n-attr="placeholder:phJobAd"></textarea>
+          </label>
+          <div id="ats-kw-result"></div>
+        </section>
+        <details class="ats-plain">
+          <summary data-i18n="atsPreview">Tak widzi Twoje CV system ATS</summary>
+          <pre id="ats-text"></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+
   <template id="tpl-experience">
     <div class="item">
       <div class="item-head">
@@ -363,6 +414,9 @@
 
   <script src="i18n.js"></script>
   <script src="docx.js"></script>
+  <script src="ats.js"></script>
+  <script src="pdf-ats.js"></script>
+  <script src="import.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

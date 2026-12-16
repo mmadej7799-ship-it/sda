@@ -117,10 +117,11 @@ window.CVDocx = (() => {
     const props = [
       o.style && `<w:pStyle w:val="${o.style}"/>`,
       o.keepNext && '<w:keepNext/>',
+      o.box && `<w:pBdr>${['top', 'left', 'bottom', 'right'].map((side) => `<w:${side} w:val="single" w:sz="4" w:space="${side === 'top' || side === 'bottom' ? 10 : 12}" w:color="${o.box}"/>`).join('')}</w:pBdr>`,
       o.shade && `<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>`,
       o.rightTab && `<w:tabs><w:tab w:val="right" w:pos="${o.rightTab}"/></w:tabs>`,
       (o.after != null || o.before != null) && `<w:spacing${o.before != null ? ` w:before="${o.before}"` : ''}${o.after != null ? ` w:after="${o.after}"` : ''}/>`,
-      o.indent && `<w:ind w:left="${o.indent}" w:right="${o.indent}"/>`,
+      (o.indent || o.box) && `<w:ind w:left="${o.indent || 260}" w:right="${o.indent || 260}"/>`,
       o.align && `<w:jc w:val="${o.align}"/>`,
     ].filter(Boolean).join('');
     return `<w:p>${props ? `<w:pPr>${props}</w:pPr>` : ''}${Array.isArray(runs) ? runs.join('') : runs}</w:p>`;
@@ -129,30 +130,17 @@ window.CVDocx = (() => {
   // Square photo, shown round, inline in its own paragraph.
   function photoRun(size) {
     const emu = Math.round(size * 12700); // points -> EMU
-    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
-      + `<wp:extent cx="${emu}" cy="${emu}"/><wp:docPr id="1" name="Photo"/>`
+    return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="228600" distR="0" simplePos="0" relativeHeight="251659264" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="0">'
+      + '<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="margin"><wp:align>right</wp:align></wp:positionH>'
+      + '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>'
+      + `<wp:extent cx="${emu}" cy="${emu}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapSquare wrapText="left"/>`
+      + '<wp:docPr id="1" name="Photo"/><wp:cNvGraphicFramePr/>' 
       + '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>'
       + '<pic:nvPicPr><pic:cNvPr id="1" name="photo.jpg"/><pic:cNvPicPr/></pic:nvPicPr>'
       + '<pic:blipFill><a:blip r:embed="rIdPhoto"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
       + `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu}" cy="${emu}"/></a:xfrm>`
       + '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom></pic:spPr>'
-      + '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
-  }
-
-  // Borderless table holding the header: text on the left, optional photo on
-  // the right. With `shade` the cells form a coloured band with inner padding.
-  function headerTable(leftXml, { shade, photo }) {
-    const photoW = photo ? 2000 : 0;
-    const leftW = TEXT_W - photoW;
-    const pad = shade ? 280 : 0;
-    const cell = (w, inner) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>` : ''}<w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
-    return '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/>'
-      + `<w:tblCellMar><w:top w:w="${pad}" w:type="dxa"/><w:left w:w="${pad}" w:type="dxa"/>`
-      + `<w:bottom w:w="${pad}" w:type="dxa"/><w:right w:w="${pad}" w:type="dxa"/></w:tblCellMar></w:tblPr>`
-      + `<w:tblGrid><w:gridCol w:w="${leftW}"/>${photo ? `<w:gridCol w:w="${photoW}"/>` : ''}</w:tblGrid><w:tr>`
-      + cell(leftW, leftXml)
-      + (photo ? cell(photoW, para(photoRun(78), { align: 'right', after: 0 })) : '')
-      + '</w:tr></w:tbl>';
+      + '</pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>';
   }
 
   function styles(font, accent, lang, nameColor) {
@@ -174,19 +162,24 @@ window.CVDocx = (() => {
 <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>
 </w:numbering>`;
 
-  function packageDocx(bodyXml, { font, accent, lang, nameColor, photo }) {
+  function coreXml(meta, lang) {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${x(meta.title)}</dc:title><dc:subject>${x(meta.subject)}</dc:subject><dc:creator>${x(meta.author)}</dc:creator><cp:keywords>${x(meta.keywords)}</cp:keywords><dc:language>${lang}</dc:language></cp:coreProperties>`;
+  }
+
+  function packageDocx(bodyXml, { font, accent, lang, nameColor, photo, meta = {} }) {
     const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document ${NS}><w:body>${bodyXml}<w:sectPr><w:pgSz w:w="${PAGE_W}" w:h="${PAGE_H}"/><w:pgMar w:top="${MARGIN}" w:right="${MARGIN}" w:bottom="${MARGIN}" w:left="${MARGIN}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
     const files = [
       {
         name: '[Content_Types].xml',
         data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>`,
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`,
       },
       {
         name: '_rels/.rels',
         data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`,
       },
       {
         name: 'word/_rels/document.xml.rels',
@@ -197,6 +190,7 @@ window.CVDocx = (() => {
       { name: 'word/styles.xml', data: styles(font, accent, lang, nameColor) },
       { name: 'word/numbering.xml', data: NUMBERING },
     ];
+    files.push({ name: 'docProps/core.xml', data: coreXml(meta, lang) });
     if (photo) files.push({ name: 'word/media/photo.jpeg', data: photo });
     return zip(files);
   }
@@ -218,15 +212,14 @@ window.CVDocx = (() => {
   // Name, title and contact line; on a colour band for the "bold" template.
   function header(state, L, photo) {
     const white = L.band ? 'FFFFFF' : null;
-    const contact = [state.email, state.phone, state.location, state.website].map((s) => s.trim()).filter(Boolean).join('  ·  ');
-    const inner = [
-      para(run(state.fullName.trim() || ' ', white ? { color: white } : {}), { style: 'Title' }),
-      state.title.trim() && para(run(state.title.trim(), white ? { color: white } : {}), { style: 'Subtitle' }),
-      contact && para(run(contact, { color: white || GREY, sz: 18 }), { after: L.band ? 0 : 120 }),
-    ].filter(Boolean).join('');
-    if (!photo && !L.band) return inner;
-    // Word needs a paragraph between a table and whatever follows it.
-    return headerTable(inner, { shade: L.band, photo }) + para('', { after: 0 });
+    const contact = [state.email, state.phone, state.location, state.website].map((s) => s.trim()).filter(Boolean).join('  |  ');
+    const band = L.band ? { shade: L.band, box: L.band } : {};
+    const lines = [
+      para((photo ? photoRun(78) : '') + run(state.fullName.trim() || ' ', white ? { color: white } : {}), { style: 'Title', ...band }),
+      state.title.trim() && para(run(state.title.trim(), white ? { color: white } : {}), { style: 'Subtitle', ...band }),
+      contact && para(run(contact, { color: white || GREY, sz: 18 }), { after: L.band ? 0 : 120, ...band }),
+    ].filter(Boolean);
+    return lines.join('') + (L.band || photo ? para('', { after: photo ? 240 : 120 }) : '');
   }
 
   function buildCv(state, { doc, filled, photo }) {
@@ -276,18 +269,8 @@ window.CVDocx = (() => {
     const skills = filled(state.skills, ['name']);
     if (skills.length) {
       out.push(heading(doc.skills));
-      if (state.skillBars) {
-        skills.forEach((s) => {
-          const level = Math.min(5, Math.max(1, Number(s.level) || 3));
-          out.push(para([
-            run(s.name.trim()),
-            run(`\t${'●'.repeat(level)}`, { color: L.accent }),
-            run('●'.repeat(5 - level), { color: 'CBD5E1' }),
-          ], { rightTab: 4800, after: 20 }));
-        });
-      } else {
-        out.push(para(run(skills.map((s) => s.name.trim()).join(', '))));
-      }
+      // A plain list: level dots would stick to the skill names in an ATS.
+      out.push(para(run(skills.map((s) => s.name.trim()).join(', '))));
     }
 
     const langs = filled(state.languages, ['name']);
@@ -304,7 +287,13 @@ window.CVDocx = (() => {
     if (state.consentEnabled && state.consent.trim()) {
       out.push(para(run(state.consent.trim(), { color: GREY, sz: 15 }), { before: 360 }));
     }
-    return packageDocx(out.join(''), { ...L, photo });
+    const meta = {
+      title: ['CV', state.fullName.trim()].filter(Boolean).join(' – '),
+      author: state.fullName.trim(),
+      subject: state.title.trim(),
+      keywords: filled(state.skills, ['name']).map((sk) => sk.name.trim()).join(', '),
+    };
+    return packageDocx(out.join(''), { ...L, photo, meta });
   }
 
   function buildLetter(state, { doc, dateLine }) {
@@ -335,7 +324,8 @@ window.CVDocx = (() => {
     if (S.consentEnabled && state.consent.trim()) {
       out.push(para(run(state.consent.trim(), { color: GREY, sz: 15 }), { before: 720 }));
     }
-    return packageDocx(out.join(''), { ...L, photo: null });
+    const meta = { title: [doc.fileLetter.replace(/-/g, ' '), state.fullName.trim()].filter(Boolean).join(' – '), author: state.fullName.trim(), subject: S.position.trim(), keywords: '' };
+    return packageDocx(out.join(''), { ...L, photo: null, meta });
   }
 
   return { buildCv, buildLetter, crc32 };

@@ -15,9 +15,13 @@ Otwórz `index.html` w przeglądarce (albo uruchom `python3 -m http.server` i we
   - Infografika: ikonki przy telefonie, e-mailu, miejscowości i stronie (LinkedIn i GitHub rozpoznawane po adresie), ikonki sekcji, umiejętności jako pierścienie, języki jako kropki A1–C2
 - Dodawanie, usuwanie i zmiana kolejności pozycji
 - Automatyczny zapis w przeglądarce (localStorage)
-- **Pobierz Word (DOCX)** (menu „Plik”) — edytowalny dokument Word dla CV i listu: prawdziwe nagłówki i punktory, kolor akcentu, zdjęcie; generowany w przeglądarce bez bibliotek (`docx.js`)
+- **Sprawdź CV pod ATS** (przycisk nad formularzem i menu „Plik”) — ocena 0–100 i lista poprawek (kontakt, stanowisko, podsumowanie, daty w jednym formacie, punkty z liczbami, liczba umiejętności, długość, emotikony, RODO), porównanie słów kluczowych z treścią ogłoszenia oraz podgląd „tak widzi Cię system ATS”. To sprawdzenie według reguł, nie odpowiedź prawdziwego ATS (`ats.js`)
+- **Wczytaj CV z pliku** (PDF, Word .docx, ODT, TXT) — aplikacja wyciąga tekst (PDF przez pdf.js, także z układem dwukolumnowym), rozpoznaje sekcje po polsku, ukraińsku i angielsku i wstawia treść do szablonu; na claude.ai porządkuje ją Claude. Potem otwiera się sprawdzenie ATS (`import.js`)
+- **Pobierz Word (DOCX)** (menu „Plik”) — edytowalny dokument Word dla CV i listu: jedna kolumna bez tabel, prawdziwe nagłówki i punktory, umiejętności jako zwykła lista, metadane (tytuł, autor, słowa kluczowe), kolor akcentu, zdjęcie przypięte z prawej; generowany w przeglądarce bez bibliotek (`docx.js`)
 - **Zapisz / Wczytaj kopię danych** (menu „Plik”) — plik JSON ze wszystkimi danymi; tak przeniesiesz CV między urządzeniami albo zrobisz kopię zapasową
-- **Pobierz PDF**: w wersji lokalnej otwiera okno drukowania (wybierz „Zapisz jako PDF”; tekst w PDF da się zaznaczać). W wersji opublikowanej na claude.ai PDF jest generowany w przeglądarce (html2pdf.js) i zapisywany jako plik
+- **Pobierz PDF** — do wyboru:
+  - **PDF do systemów ATS** (zalecany do formularzy online): prawdziwy tekst z osadzoną czcionką, jedna kolumna, daty w linii ze stanowiskiem, metadane; budowany przez jsPDF (`pdf-ats.js`) z czcionką `fonts/cvsans-*.ttf`
+  - **PDF graficzny** (do maila i druku): wygląd jak w podglądzie; lokalnie przez okno drukowania, na claude.ai jako obraz strony (html2pdf.js) — taki obraz nie jest czytelny dla ATS
 - **List motywacyjny** (przełącznik „CV / List” w nagłówku):
   - dane nadawcy, kolor i szablon pobierane z CV
   - oferta pracy (stanowisko, firma, treść ogłoszenia), adresat, miejscowość i data (domyślnie dzisiejsza)
@@ -27,20 +31,20 @@ Otwórz `index.html` w przeglądarce (albo uruchom `python3 -m http.server` i we
 - **Języki: polski, ukraiński, angielski** — osobno język interfejsu (PL / UA / EN w nagłówku) i język dokumentu (CV i list); przy pierwszym wejściu wybierany według języka telefonu. Tłumaczenia są w `i18n.js`
 - Umiejętności ze słupkami poziomu albo bez (przełącznik „Pokazuj poziom”) — wtedy jako etykiety
 - Tryb jasny i ciemny interfejsu
+- Przy pierwszym uruchomieniu formularz jest wypełniony przykładem; „Zacznij od zera” go czyści
 
 ## Licznik (GoatCounter)
 
-W `app.js` ustaw `GOATCOUNTER = 'nazwa'` (nazwa konta z `nazwa.goatcounter.com`). Liczone są wejścia na stronę oraz kliknięcia „Pobierz PDF” (zdarzenia `pdf-cv` i `pdf-list`). Bez ciasteczek; dane z formularza nigdy nie są wysyłane. Pusta nazwa = licznik wyłączony.
-- Przy pierwszym uruchomieniu formularz jest wypełniony przykładem; „Zacznij od zera” go czyści
+W `app.js` ustaw `GOATCOUNTER = 'nazwa'` (nazwa konta z `nazwa.goatcounter.com`). Liczone są wejścia na stronę oraz kliknięcia „Pobierz PDF” i „Pobierz Word”. Bez ciasteczek; dane z formularza nigdy nie są wysyłane. Pusta nazwa = licznik wyłączony.
 
 ## Publikacja w internecie (GitHub Pages)
 
-1. `python3 scripts/build-artifact.py --standalone dist/strona/index.html` — jeden plik ze wszystkim w środku (albo wgraj `index.html`, `styles.css` i `app.js`).
+1. `python3 scripts/build-artifact.py --standalone dist/strona/index.html` — jeden plik ze wszystkim w środku plus folder `dist/strona/fonts/` (potrzebny do „PDF do ATS”; wgraj go obok `index.html`). Strona na tej gałęzi działa też wprost z plików repozytorium.
 2. W repozytorium na GitHubie: **Add file → Upload files**, wgraj plik do gałęzi `main`.
 3. **Settings → Pages → Build and deployment**: Source „Deploy from a branch”, Branch `main`, folder `/ (root)`, **Save**.
 4. Po 1–2 minutach strona działa pod `https://<użytkownik>.github.io/<repozytorium>/`.
 
-Darmowe GitHub Pages wymaga publicznego repozytorium. Na zwykłej stronie nie ma przycisku „Napisz z AI” (działa tylko na claude.ai); „Pobierz PDF” otwiera okno drukowania przeglądarki.
+Darmowe GitHub Pages wymaga publicznego repozytorium. Na zwykłej stronie nie ma przycisku „Napisz z AI” ani rozpoznawania CV przez AI (działają tylko na claude.ai) — CV z pliku rozpoznają wtedy reguły.
 
 ## Wersja jednoplikowa
 
@@ -51,6 +55,10 @@ Darmowe GitHub Pages wymaga publicznego repozytorium. Na zwykłej stronie nie ma
 - `index.html` — układ strony i szablony pozycji formularza
 - `styles.css` — style edytora, szablonów CV, widoku mobilnego i wydruku
 - `docx.js` — budowanie plików Word (DOCX)
+- `ats.js` — sprawdzanie CV pod ATS i wspólny, jednokolumnowy układ treści
+- `pdf-ats.js` — „PDF do ATS” (jsPDF, prawdziwy tekst)
+- `import.js` — wczytywanie CV z PDF / Word / ODT / TXT i rozpoznawanie sekcji
+- `fonts/` — CV Builder Sans (okrojony Carlito, licencja SIL OFL w `fonts/OFL.txt`) do PDF dla ATS
 - `i18n.js` — tłumaczenia (interfejs, teksty dokumentów, szkice listu, przykłady)
 - `app.js` — logika: stan, renderowanie podglądu, zapis, import/eksport, PDF
 - `scripts/build-artifact.py` — budowanie wersji jednoplikowej

@@ -197,6 +197,50 @@
     toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
   }
 
+  // Lets the user pick one of several options; resolves the option id, or null.
+  function choose(title, options) {
+    const box = $('#choice');
+    $('#choice-title').textContent = title;
+    const list = $('#choice-list');
+    list.innerHTML = '';
+    options.forEach((o) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `choice-opt${o.primary ? ' primary' : ''}`;
+      b.dataset.choice = o.id;
+      const strong = document.createElement('strong');
+      strong.textContent = o.title;
+      const span = document.createElement('span');
+      span.textContent = o.hint;
+      b.append(strong, span);
+      list.appendChild(b);
+    });
+    box.hidden = false;
+    list.querySelector('button')?.focus();
+    return new Promise((resolve) => {
+      const done = (answer) => {
+        box.hidden = true;
+        box.removeEventListener('click', onClick);
+        document.removeEventListener('keydown', onKey);
+        resolve(answer);
+      };
+      const onClick = (ev) => {
+        if (ev.target === box) return done(null);
+        const b = ev.target.closest('[data-choice]');
+        if (b) done(b.dataset.choice || null);
+      };
+      const onKey = (ev) => { if (ev.key === 'Escape') done(null); };
+      box.addEventListener('click', onClick);
+      document.addEventListener('keydown', onKey);
+    });
+  }
+
+  // A waiting message for slow steps (reading a file, asking Claude, building a PDF).
+  function busy(text) {
+    $('#busy-text').textContent = text || '';
+    $('#busy').hidden = !text;
+  }
+
   // In-page replacement for confirm(), which is blocked inside sandboxed frames.
   function ask(message, okLabel = t('ok')) {
     const dialog = $('#dialog');
@@ -959,13 +1003,55 @@
     await saveFile(`${fileBase(isLetter ? d('fileLetter') : 'cv')}.docx`, blob);
   }
 
+  const LANG_TAG = { pl: 'pl-PL', uk: 'uk-UA', en: 'en-GB' };
+
+  // Text PDF in one column: what applicant tracking systems read reliably.
+  async function exportAtsPdf(isLetter) {
+    busy(t('atsPdfBusy'));
+    try {
+      const doc = DOC[state.docLang];
+      const blocks = isLetter
+        ? CVAts.letterBlocks(state, doc, todayLine())
+        : CVAts.cvBlocks(state, doc, certSection);
+      const name = state.fullName.trim();
+      const blob = await CVAtsPdf.build(blocks, {
+        accent: state.accent,
+        lang: LANG_TAG[state.docLang],
+        title: [isLetter ? d('fileLetter').replace(/-/g, ' ') : 'CV', name].filter(Boolean).join(' – '),
+        author: name,
+        subject: state.title.trim() || state.letter.position.trim(),
+        keywords: filled(state.skills, ['name']).map((x) => x.name.trim()).join(', '),
+        fontBase: 'fonts/',
+      });
+      busy(null);
+      await saveFile(`${fileBase(isLetter ? d('fileLetter') : 'cv')}.pdf`, blob);
+    } catch (_) {
+      busy(null);
+      toast(t('atsPdfFail'));
+    }
+  }
+
   async function exportPdf() {
     const isLetter = state.doc === 'letter';
     if (docEmpty()) {
       toast(t(isLetter ? 'needLetter' : 'needCv'));
       return;
     }
-    track(isLetter ? 'pdf-list' : 'pdf-cv', isLetter ? 'Pobierz PDF: list motywacyjny' : 'Pobierz PDF: CV', true);
+    const multiColumn = !isLetter && CVAts.MULTI_COLUMN.includes(state.template);
+    const kind = await choose(t('pdfChoiceTitle'), [
+      { id: 'ats', title: t('pdfAts'), hint: t('pdfAtsHint'), primary: true },
+      {
+        id: 'design',
+        title: t('pdfDesign'),
+        hint: t(inSandbox ? 'pdfDesignHintImage' : multiColumn ? 'pdfDesignHintMulti' : 'pdfDesignHint'),
+      },
+    ]);
+    if (!kind) return;
+    track(`${kind === 'ats' ? 'pdf-ats' : 'pdf'}-${isLetter ? 'list' : 'cv'}`, `PDF ${kind}: ${isLetter ? 'list' : 'CV'}`, true);
+    if (kind === 'ats') {
+      await exportAtsPdf(isLetter);
+      return;
+    }
     // Standalone: the browser's print dialog gives a crisp PDF with selectable text.
     if (!inSandbox) {
       window.print();
@@ -1007,6 +1093,131 @@
       btn.disabled = false;
       btn.innerHTML = label;
     }
+  }
+
+  // ---------- ATS check ----------
+
+  const atsPanel = $('#ats-panel');
+  const atsAd = $('#ats-ad');
+
+  function renderAts() {
+    const r = CVAts.check(state, { doc: DOC[state.docLang], uiLang: state.uiLang, certSection, adText: state.letter.jobAd });
+    const ring = $('#ats-ring');
+    ring.dataset.level = r.level;
+    ring.style.setProperty('--pct', r.score);
+    $('#ats-score').textContent = String(r.score);
+    $('#ats-verdict').textContent = r.verdict;
+    const list = $('#ats-list');
+    list.innerHTML = '';
+    const ICON = { ok: '✓', warn: '!', fail: '✕', info: 'i' };
+    r.items.forEach((it) => {
+      const li = document.createElement('li');
+      li.className = `ats-item ${it.status}`;
+      const mark = document.createElement('span');
+      mark.className = 'ats-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = ICON[it.status];
+      const body = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = it.title;
+      const text = document.createElement('p');
+      text.textContent = it.text;
+      body.append(title, text);
+      li.append(mark, body);
+      list.appendChild(li);
+    });
+    const kw = $('#ats-kw-result');
+    kw.innerHTML = '';
+    const group = (label, words, cls) => {
+      if (!words.length) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'kw-group';
+      const h = document.createElement('p');
+      h.className = 'kw-label';
+      h.textContent = `${label} (${words.length})`;
+      const chips = document.createElement('div');
+      chips.className = 'kw-chips';
+      words.forEach((w) => {
+        const c = document.createElement('span');
+        c.className = `kw ${cls}`;
+        c.textContent = w;
+        chips.appendChild(c);
+      });
+      wrap.append(h, chips);
+      kw.appendChild(wrap);
+    };
+    group(t('atsMissing'), r.keywords.missing, 'missing');
+    group(t('atsFound'), r.keywords.found, 'found');
+    $('#ats-text').textContent = r.text;
+  }
+
+  function openAts() {
+    closeMenu();
+    atsAd.value = state.letter.jobAd;
+    renderAts();
+    atsPanel.hidden = false;
+    document.body.classList.add('panel-open');
+    $('#ats-close').focus();
+  }
+  function closeAts() {
+    atsPanel.hidden = true;
+    document.body.classList.remove('panel-open');
+  }
+
+  // ---------- Loading a CV from a PDF / Word file ----------
+
+  async function importCvFile(file) {
+    busy(t('importReading'));
+    let extracted;
+    try {
+      extracted = await CVImport.extractText(file);
+    } catch (err) {
+      busy(null);
+      const code = err?.code;
+      toast(t(code === 'oldWord' ? 'importOldWord' : code === 'unsupported' ? 'importUnsupported' : 'importFail'));
+      return;
+    }
+    if (extracted.text.replace(/\s/g, '').length < 40) {
+      busy(null);
+      toast(t('importScan'));
+      return;
+    }
+    let parsed = null;
+    if (sampleFn) {
+      busy(t('importAi'));
+      try { parsed = await CVImport.aiParse(sampleFn, extracted.text); } catch (_) { parsed = null; }
+    }
+    if (!parsed) parsed = CVImport.parse(extracted.lines);
+    busy(null);
+    const n = CVImport.counts(parsed);
+    if (!parsed.fullName && !n.jobs && !n.schools && !n.skills) {
+      toast(t('importEmpty'));
+      return;
+    }
+    if (!isEmpty() && !state.isSample && !(await ask(t('confirmImport'), t('replace')))) return;
+    const docLang = LANGS.includes(parsed.docLang) ? parsed.docLang : state.docLang;
+    const keep = {
+      template: state.template,
+      accent: state.accent,
+      uiLang: state.uiLang,
+      skillBars: state.skillBars,
+      letter: state.letter,
+      photo: state.isSample ? '' : state.photo,
+      doc: 'cv',
+    };
+    const next = normalize({ ...parsed, docLang });
+    if (!parsed.consent) {
+      next.consent = DOC[docLang].consent;
+      next.consentEnabled = docLang === 'pl';
+    }
+    state = { ...next, ...keep, isSample: false };
+    applyLanguage();
+    fillForm();
+    save();
+    render();
+    setView('edit');
+    toast(t('importDone').replace('%j', n.jobs).replace('%s', n.schools).replace('%k', n.skills));
+    openAts();
   }
 
   // ---------- Events ----------
@@ -1315,6 +1526,24 @@
   });
 
   $('#btn-pdf').addEventListener('click', exportPdf);
+  $('#btn-ats').addEventListener('click', openAts);
+  $('#btn-ats-menu').addEventListener('click', openAts);
+  $('#ats-close').addEventListener('click', closeAts);
+  atsPanel.addEventListener('click', (ev) => { if (ev.target === atsPanel) closeAts(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !atsPanel.hidden) closeAts(); });
+  // The job ad is shared with the cover letter form.
+  atsAd.addEventListener('input', () => {
+    state.letter.jobAd = atsAd.value;
+    letterForm.elements.jobAd.value = atsAd.value;
+    save();
+    renderAts();
+  });
+  $('#cv-file').addEventListener('change', (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    closeMenu();
+    if (file) importCvFile(file);
+  });
   $('#btn-docx').addEventListener('click', exportDocx);
 
   $('#ui-lang').addEventListener('change', (ev) => setUiLang(ev.target.value));
