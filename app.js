@@ -41,6 +41,7 @@
     fullName: '', title: '', email: '', phone: '', location: '', website: '',
     photo: '', summary: '', interests: '',
     consentEnabled: true, consent: DOC[lang].consent,
+    consentType: 'standard', consentCompany: '', consentAuto: true,
     skillBars: true,
     justify: false,
     experience: [], education: [], certificates: [], skills: [], languages: [],
@@ -97,6 +98,11 @@
     }
     out.consentEnabled = data.consentEnabled !== false;
     out.skillBars = data.skillBars !== false;
+    out.consentType = ['standard', 'company', 'future'].includes(data.consentType) ? data.consentType : 'standard';
+    out.consentCompany = typeof data.consentCompany === 'string' ? data.consentCompany : '';
+    // The clause follows type, company and language only while the user has not rewritten it.
+    out.consentAuto = data.consentAuto === true
+      || out.consent === DOC[docLang].consentFor(out.consentType, out.consentCompany.trim());
     out.justify = data.justify === true;
     const letter = data.letter && typeof data.letter === 'object' ? data.letter : {};
     out.letter = emptyLetter(docLang);
@@ -171,7 +177,7 @@
       const L = state.letter;
       if (L.greeting === DOC[prev].greeting) L.greeting = DOC[lang].greeting;
       if (L.closing === DOC[prev].closing) L.closing = DOC[lang].closing;
-      if (state.consent === DOC[prev].consent) state.consent = DOC[lang].consent;
+      if (state.consentAuto) state.consent = DOC[lang].consentFor(state.consentType, state.consentCompany.trim());
     }
     state.docLang = lang;
     fillForm();
@@ -309,6 +315,9 @@
     SIMPLE_FIELDS.forEach((name) => { form.elements[name].value = state[name]; });
     form.elements.consentEnabled.checked = state.consentEnabled;
     form.elements.skillBars.checked = state.skillBars;
+    $$('input[name="consentType"]').forEach((r) => { r.checked = r.value === state.consentType; });
+    form.elements.consentCompany.value = state.consentCompany;
+    $('#consent-company-field').hidden = state.consentType === 'standard';
     form.classList.toggle('no-skill-bars', !state.skillBars);
     LISTS.forEach((list) => {
       $(`[data-list="${list}"] .list`).innerHTML = '';
@@ -358,6 +367,8 @@
     SIMPLE_FIELDS.forEach((name) => { state[name] = form.elements[name].value; });
     state.consentEnabled = form.elements.consentEnabled.checked;
     state.skillBars = form.elements.skillBars.checked;
+    state.consentType = form.elements.consentType.value || 'standard';
+    state.consentCompany = form.elements.consentCompany.value;
     form.classList.toggle('no-skill-bars', !state.skillBars);
     LISTS.forEach((list) => {
       state[list] = $$(`[data-list="${list}"] .item`).map((item) => {
@@ -1230,6 +1241,32 @@
   }
 
   // ---------- Events ----------
+
+  // Consent clause: typing in it makes it the user's own text; changing the type
+  // or company regenerates it (after asking, if the user rewrote it).
+  $('#f-consent').addEventListener('input', () => { state.consentAuto = false; });
+  async function regenerateConsent() {
+    const type = form.elements.consentType.value || 'standard';
+    const companyInput = form.elements.consentCompany;
+    if (type !== 'standard' && !companyInput.value.trim() && state.letter.company.trim()) {
+      companyInput.value = state.letter.company.trim();
+    }
+    state.consentType = type;
+    state.consentCompany = companyInput.value;
+    $('#consent-company-field').hidden = type === 'standard';
+    const next = DOC[state.docLang].consentFor(type, state.consentCompany.trim());
+    if (next === state.consent) return;
+    if (!state.consentAuto && state.consent.trim() && !(await ask(t('confirmConsent'), t('replace')))) {
+      commit();
+      return;
+    }
+    state.consent = next;
+    state.consentAuto = true;
+    form.elements.consent.value = next;
+    commit();
+  }
+  $('#consent-type').addEventListener('change', regenerateConsent);
+  $('#f-consentCompany').addEventListener('input', regenerateConsent);
 
   form.addEventListener('input', update);
   form.addEventListener('change', update);

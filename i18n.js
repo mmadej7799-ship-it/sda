@@ -92,6 +92,15 @@ window.CVI18N = (() => {
       secConsent: 'Klauzula RODO',
       consentInclude: 'Dołącz klauzulę na dole CV',
       consentText: 'Treść klauzuli',
+      consentType: 'Rodzaj klauzuli',
+      ctStandard: 'Standardowa',
+      ctStandardHint: 'Zgoda na tę rekrutację',
+      ctCompany: 'Dla konkretnej firmy',
+      ctCompanyHint: 'Z nazwą firmy, do której wysyłasz CV',
+      ctFuture: 'Z przyszłymi rekrutacjami',
+      ctFutureHint: 'Firma może odezwać się też przy kolejnych ofertach',
+      ctCompanyName: 'Nazwa firmy',
+      confirmConsent: 'Zastąpić Twoją własną treść klauzuli nową, wygenerowaną?',
 
       template: 'Szablon',
       tplModern: 'Nowoczesny',
@@ -309,6 +318,15 @@ window.CVI18N = (() => {
       secConsent: 'Згода на обробку даних (RODO)',
       consentInclude: 'Додати згоду внизу CV',
       consentText: 'Текст згоди',
+      consentType: 'Тип згоди',
+      ctStandard: 'Стандартна',
+      ctStandardHint: 'Згода на цей рекрутинг',
+      ctCompany: 'Для конкретної компанії',
+      ctCompanyHint: 'З назвою компанії, до якої надсилаєте CV',
+      ctFuture: 'З майбутніми рекрутингами',
+      ctFutureHint: 'Компанія зможе зв’язатися щодо наступних вакансій',
+      ctCompanyName: 'Назва компанії',
+      confirmConsent: 'Замінити ваш власний текст згоди новим, згенерованим?',
 
       template: 'Шаблон',
       tplModern: 'Сучасний',
@@ -526,6 +544,15 @@ window.CVI18N = (() => {
       secConsent: 'Data processing consent (GDPR)',
       consentInclude: 'Add the consent clause at the bottom of the CV',
       consentText: 'Clause text',
+      consentType: 'Clause type',
+      ctStandard: 'Standard',
+      ctStandardHint: 'Consent for this recruitment',
+      ctCompany: 'For a specific company',
+      ctCompanyHint: 'Names the company you are applying to',
+      ctFuture: 'Including future recruitment',
+      ctFutureHint: 'The company may contact you about later openings',
+      ctCompanyName: 'Company name',
+      confirmConsent: 'Replace your own clause text with a new generated one?',
 
       template: 'Template',
       tplModern: 'Modern',
@@ -757,6 +784,39 @@ window.CVI18N = (() => {
         'Council of 27 April 2016 (GDPR).',
     },
   };
+
+  // Consent clause variants: 'standard' (this recruitment), 'company' (names the
+  // employer) and 'future' (also later recruitments). `company` may be empty.
+  const CONSENT = {
+    pl: (type, company) => {
+      const by = company ? ` przez ${company}` : '';
+      const law = 'zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO)';
+      if (type === 'future') {
+        return `Wyrażam zgodę na przetwarzanie moich danych osobowych${by} dla potrzeb niezbędnych do realizacji obecnego procesu rekrutacji ${law}. `
+          + `Wyrażam również zgodę na przetwarzanie moich danych osobowych${by} w celu prowadzenia przyszłych procesów rekrutacyjnych.`;
+      }
+      return `Wyrażam zgodę na przetwarzanie moich danych osobowych${type === 'company' ? by : ''} dla potrzeb niezbędnych do realizacji procesu rekrutacji ${law}.`;
+    },
+    uk: (type, company) => {
+      const by = company ? ` компанією ${company}` : '';
+      const law = 'відповідно до Регламенту Європейського Парламенту і Ради (ЄС) 2016/679 від 27 квітня 2016 р. (GDPR)';
+      if (type === 'future') {
+        return `Я даю згоду на обробку моїх персональних даних${by} для цілей, необхідних для проведення поточного процесу рекрутингу, ${law}. `
+          + `Я також даю згоду на обробку моїх персональних даних${by} для цілей майбутніх процесів рекрутингу.`;
+      }
+      return `Я даю згоду на обробку моїх персональних даних${type === 'company' ? by : ''} для цілей, необхідних для проведення процесу рекрутингу, ${law}.`;
+    },
+    en: (type, company) => {
+      const by = company ? ` by ${company}` : '';
+      const law = 'in accordance with Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (GDPR)';
+      if (type === 'future') {
+        return `I hereby consent to the processing of my personal data${by} for the purposes of the current recruitment process ${law}. `
+          + `I also consent to the processing of my personal data${by} for the purposes of future recruitment processes.`;
+      }
+      return `I hereby consent to the processing of my personal data${type === 'company' ? by : ''} for the purposes of the recruitment process ${law}.`;
+    },
+  };
+  Object.entries(CONSENT).forEach(([lang, fn]) => { DOC[lang].consentFor = fn; });
 
   // ---------- Letter drafts built from the CV (no AI) ----------
 
