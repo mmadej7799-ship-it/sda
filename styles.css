@@ -330,6 +330,7 @@ input[type=range] { width: 100%; height: var(--tap); accent-color: var(--brand);
 .look { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
 .look fieldset, .docswitch { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .look .segmented, .look .swatches { flex-wrap: wrap; position: relative; }
+.look-check { min-height: 36px; font-size: .85rem; font-weight: 600; }
 .docswitch { margin: 0 auto 0 8px; }
 .look legend { float: left; margin-right: 6px; font-size: .8rem; font-weight: 500; color: var(--muted); }
 .segmented { background: var(--surface); border: 1px solid var(--line) !important; border-radius: 10px; padding: 3px !important; gap: 2px !important; }
@@ -656,7 +657,14 @@ textarea[readonly] { opacity: .75; }
 .letter .to strong { display: block; }
 .letter .subject { margin-bottom: 18px; font-weight: 700; }
 .letter .greeting { margin-bottom: 10px; }
-.letter .body p { margin: 0 0 11px; text-align: justify; hyphens: auto; }
+.letter .body p { margin: 0 0 11px; }
+/* Justified text (switch in the preview / letter form): running text only,
+   not names, dates, sidebars or tags. */
+.letter.justify .body p,
+.cv.justify .section > p:not(.inline-list),
+.cv.justify .entry li,
+.cv.justify .g-body li,
+.sheet.justify .consent { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .letter .closing { margin-top: 20px; }
 .letter .signature { margin-top: 34px; font-weight: 600; }
 .letter .consent { margin-top: auto; padding-top: 28px; }

@@ -30,6 +30,7 @@ Otwórz `index.html` w przeglądarce (albo uruchom `python3 -m http.server` i we
   - **Napisz z AI** (tylko w wersji na claude.ai) — Claude pisze list na podstawie CV i ogłoszenia, bez dopisywania faktów spoza CV
 - **Języki: polski, ukraiński, angielski** — osobno język interfejsu (PL / UA / EN w nagłówku) i język dokumentu (CV i list); przy pierwszym wejściu wybierany według języka telefonu. Tłumaczenia są w `i18n.js`
 - Umiejętności ze słupkami poziomu albo bez (przełącznik „Pokazuj poziom”) — wtedy jako etykiety
+- **Wyjustuj tekst** — wyrównanie do obu krawędzi: przełącznik pod kolorami (CV) i w treści listu (domyślnie włączony); działa w podglądzie, PDF graficznym, PDF do ATS (słowo po słowie, bez rozstrzelonych linii) i Wordzie
 - Tryb jasny i ciemny interfejsu
 - Przy pierwszym uruchomieniu formularz jest wypełniony przykładem; „Zacznij od zera” go czyści
 

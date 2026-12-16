@@ -76,14 +76,32 @@ window.CVAtsPdf = (() => {
       doc.setFontSize(size);
       doc.setTextColor(color);
     };
+    // Spreads the words of one line across `width`. jsPDF's own justify does not
+    // space words correctly with an embedded Unicode font, so words are placed
+    // one by one; a line that would get very wide gaps stays left-aligned.
+    const justifyLine = (line, x, baseline, width) => {
+      const words = line.split(' ').filter(Boolean);
+      const total = words.reduce((n, w) => n + doc.getTextWidth(w), 0);
+      const gap = words.length > 1 ? (width - total) / (words.length - 1) : 0;
+      if (words.length < 2 || gap > doc.getTextWidth(' ') * 3.2) {
+        doc.text(line, x, baseline);
+        return;
+      }
+      let cx = x;
+      words.forEach((w) => { doc.text(w, cx, baseline); cx += doc.getTextWidth(w) + gap; });
+    };
+
     // Writes wrapped text; returns nothing, advances y.
-    const write = (text, { size = 10.5, weight = 'normal', color = TEXT, indent = 0, lh = 1.32, after = 0, align = 'left' } = {}) => {
+    const write = (text, { size = 10.5, weight = 'normal', color = TEXT, indent = 0, lh = 1.32, after = 0, align = 'left', justify = false } = {}) => {
       style(size, weight, color);
       const step = size * PT * lh;
-      doc.splitTextToSize(String(text), W - indent).forEach((line) => {
+      const lines = doc.splitTextToSize(String(text), W - indent);
+      lines.forEach((line, n) => {
         ensure(step);
         const x = align === 'right' ? M + W : M + indent;
-        doc.text(line, x, y + size * PT * 0.82, { align });
+        const baseline = y + size * PT * 0.82;
+        if (justify && n < lines.length - 1) justifyLine(line, x, baseline, W - indent);
+        else doc.text(line, x, baseline, { align });
         y += step;
       });
       y += after;
@@ -111,7 +129,7 @@ window.CVAtsPdf = (() => {
           break;
         }
         case 'para':
-          write(b.text, { after: 2 });
+          write(b.text, { after: 2, justify: opts.justify });
           break;
         case 'entry': {
           ensure(12);
@@ -126,7 +144,8 @@ window.CVAtsPdf = (() => {
               ensure(st);
               style(10.5);
               if (n === 0) doc.text('•', M + 1.2, y + 10.5 * PT * 0.82);
-              doc.text(line, M + 5, y + 10.5 * PT * 0.82);
+              if (opts.justify && n < lines.length - 1) justifyLine(line, M + 5, y + 10.5 * PT * 0.82, W - 5);
+              else doc.text(line, M + 5, y + 10.5 * PT * 0.82);
               y += st;
             });
           });
@@ -156,7 +175,7 @@ window.CVAtsPdf = (() => {
           break;
         case 'small':
           y += 5;
-          write(b.text, { size: 7.5, color: LIGHT, lh: 1.25 });
+          write(b.text, { size: 7.5, color: LIGHT, lh: 1.25, justify: opts.justify });
           break;
         default:
           break;

@@ -232,7 +232,8 @@ window.CVDocx = (() => {
       { rightTab: TEXT_W, keepNext: true, after: 0 },
     );
 
-    if (state.summary.trim()) out.push(heading(doc.profile), para(run(state.summary.trim())));
+    const jc = state.justify ? 'both' : undefined;
+    if (state.summary.trim()) out.push(heading(doc.profile), para(run(state.summary.trim()), { align: jc }));
 
     const jobs = filled(state.experience, ['role', 'company']);
     if (jobs.length) {
@@ -241,7 +242,7 @@ window.CVDocx = (() => {
         out.push(entryHead(e.role.trim() || e.company.trim(), datesOf(e)));
         if (e.role.trim() && e.company.trim()) out.push(para(run(e.company.trim(), { color: '475569' }), { after: 40, keepNext: true }));
         (e.description || '').split('\n').map((l) => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean)
-          .forEach((b) => out.push(para(run(b), { style: 'ListBullet' })));
+          .forEach((b) => out.push(para(run(b), { style: 'ListBullet', align: jc })));
         out.push(para('', { after: 60 }));
       });
     }
@@ -317,7 +318,7 @@ window.CVDocx = (() => {
 
     if (S.position.trim()) out.push(para(run(doc.subject(S.position.trim()), { b: true }), { after: 240 }));
     if (S.greeting.trim()) out.push(para(run(S.greeting.trim()), { after: 160 }));
-    S.body.trim().split(/\n\s*\n/).forEach((p) => out.push(para(run(p.trim()), { align: 'both', after: 160 })));
+    S.body.trim().split(/\n\s*\n/).forEach((p) => out.push(para(run(p.trim()), { align: S.justify ? 'both' : undefined, after: 160 })));
     if (S.closing.trim()) out.push(para(run(S.closing.trim()), { before: 200, after: 480 }));
     out.push(para(run(state.fullName.trim(), { b: true })));
 

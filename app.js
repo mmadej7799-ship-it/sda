@@ -34,6 +34,7 @@
     tone: 'formal', gender: 'neutral', extra: '',
     greeting: DOC[lang].greeting, body: '', closing: DOC[lang].closing,
     consentEnabled: true,
+    justify: true,
   });
 
   const emptyState = (lang = 'pl') => ({
@@ -41,6 +42,7 @@
     photo: '', summary: '', interests: '',
     consentEnabled: true, consent: DOC[lang].consent,
     skillBars: true,
+    justify: false,
     experience: [], education: [], certificates: [], skills: [], languages: [],
     template: 'modern', accent: '#3b5b7d',
     letter: emptyLetter(lang),
@@ -95,6 +97,7 @@
     }
     out.consentEnabled = data.consentEnabled !== false;
     out.skillBars = data.skillBars !== false;
+    out.justify = data.justify === true;
     const letter = data.letter && typeof data.letter === 'object' ? data.letter : {};
     out.letter = emptyLetter(docLang);
     LETTER_FIELDS.forEach((f) => { if (typeof letter[f] === 'string') out.letter[f] = letter[f]; });
@@ -102,6 +105,7 @@
       if (!allowed.includes(out.letter[f])) out.letter[f] = allowed[0];
     });
     out.letter.consentEnabled = letter.consentEnabled !== false;
+    out.letter.justify = letter.justify !== false;
     out.doc = data.doc === 'letter' ? 'letter' : 'cv';
     out.isSample = data.isSample === true;
     return out;
@@ -317,6 +321,8 @@
   function fillLetter() {
     LETTER_FIELDS.forEach((name) => { letterForm.elements[name].value = state.letter[name]; });
     letterForm.elements.consentEnabled.checked = state.letter.consentEnabled;
+    letterForm.elements.justify.checked = state.letter.justify;
+    $('#f-justify').checked = state.justify;
     $$('input[name="doc"]').forEach((r) => { r.checked = r.value === state.doc; });
     document.body.dataset.doc = state.doc;
   }
@@ -324,6 +330,7 @@
   function readLetter() {
     LETTER_FIELDS.forEach((name) => { state.letter[name] = letterForm.elements[name].value; });
     state.letter.consentEnabled = letterForm.elements.consentEnabled.checked;
+    state.letter.justify = letterForm.elements.justify.checked;
   }
 
   function syncLookControls() {
@@ -775,7 +782,7 @@
 
   function renderLetter() {
     const L = state.letter;
-    letterSheet.className = `sheet letter tpl-${state.template}`;
+    letterSheet.className = `sheet letter tpl-${state.template}${state.letter.justify ? ' justify' : ''}`;
     setAccent(letterSheet);
     letterForm.elements.date.placeholder = todayLine();
     if (letterEmpty()) {
@@ -814,7 +821,7 @@
 
   function render() {
     renderLetter();
-    cv.className = `sheet cv tpl-${state.template}`;
+    cv.className = `sheet cv tpl-${state.template}${state.justify ? ' justify' : ''}`;
     setAccent(cv);
     cv.innerHTML = isEmpty()
       ? `<p class="empty">${esc(t('emptyCv'))}</p>`
@@ -1016,6 +1023,7 @@
       const name = state.fullName.trim();
       const blob = await CVAtsPdf.build(blocks, {
         accent: state.accent,
+        justify: isLetter ? state.letter.justify : state.justify,
         lang: LANG_TAG[state.docLang],
         title: [isLetter ? d('fileLetter').replace(/-/g, ' ') : 'CV', name].filter(Boolean).join(' – '),
         author: name,
@@ -1527,6 +1535,10 @@
   });
 
   $('#btn-pdf').addEventListener('click', exportPdf);
+  $('#f-justify').addEventListener('change', (ev) => {
+    state.justify = ev.target.checked;
+    commit();
+  });
   $('#btn-ats').addEventListener('click', openAts);
   $('#btn-ats-menu').addEventListener('click', openAts);
   $('#ats-close').addEventListener('click', closeAts);

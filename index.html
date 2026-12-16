@@ -6,7 +6,7 @@
   <title>Kreator CV</title>
   <meta name="claude:viewport-fit-sides" content="cover">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Source+Serif+4:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261216b">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
 </head>
 <body data-view="edit" data-doc="cv">
   <!-- Visible text carries data-i18n keys (see i18n.js); data-i18n-attr="attr:key;…" translates attributes. -->
@@ -183,6 +183,7 @@
           <label style="--sw:#1e2329"><input type="radio" name="accent" value="#1e2329" data-i18n-attr="aria-label:cBlack"></label>
           <label class="custom" data-i18n-attr="title:cCustom"><input type="color" id="accent-custom" value="#3b5b7d" data-i18n-attr="aria-label:cCustom"></label>
         </fieldset>
+        <label class="check look-check"><input type="checkbox" id="f-justify"> <span data-i18n="justifyCv">Wyjustuj tekst</span></label>
       </div>
       <div class="paper-wrap">
         <article id="cv" class="sheet cv" lang="pl"></article>
@@ -254,6 +255,7 @@
           <label><span data-i18n="lGreeting">Zwrot grzecznościowy</span><input id="l-greeting" name="greeting"></label>
           <label><span data-i18n="lBody">Treść (akapity oddziel pustą linią)</span><textarea id="l-body" name="body" rows="14"></textarea></label>
           <label><span data-i18n="lClosing">Zakończenie</span><input id="l-closing" name="closing"></label>
+          <label class="check"><input type="checkbox" id="l-justify" name="justify"> <span data-i18n="justifyLetter">Wyjustuj treść listu</span></label>
           <label class="check"><input type="checkbox" id="l-consentEnabled" name="consentEnabled"> <span data-i18n="lConsent">Dołącz klauzulę RODO (treść z CV)</span></label>
         </div>
       </details>
@@ -412,11 +414,11 @@
     </div>
   </template>
 
-  <script src="i18n.js?v=20261216b"></script>
-  <script src="docx.js?v=20261216b"></script>
-  <script src="ats.js?v=20261216b"></script>
-  <script src="pdf-ats.js?v=20261216b"></script>
-  <script src="import.js?v=20261216b"></script>
-  <script src="app.js?v=20261216b"></script>
+  <script src="i18n.js?v=20261216c"></script>
+  <script src="docx.js?v=20261216c"></script>
+  <script src="ats.js?v=20261216c"></script>
+  <script src="pdf-ats.js?v=20261216c"></script>
+  <script src="import.js?v=20261216c"></script>
+  <script src="app.js?v=20261216c"></script>
 </body>
 </html>
