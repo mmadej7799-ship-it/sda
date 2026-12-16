@@ -59,6 +59,9 @@ Darmowe GitHub Pages wymaga publicznego repozytorium. Na zwykłej stronie nie ma
 - `pdf-ats.js` — „PDF do ATS” (jsPDF, prawdziwy tekst)
 - `import.js` — wczytywanie CV z PDF / Word / ODT / TXT i rozpoznawanie sekcji
 - `fonts/` — CV Builder Sans (okrojony Carlito, licencja SIL OFL w `fonts/OFL.txt`) do PDF dla ATS
+- `vendor/` — pdf.js 3.11.174 (Apache 2.0) i jsPDF 2.5.1 (MIT) dołączone do aplikacji; cdnjs służy tylko jako zapasowe źródło
+
+Przy każdej zmianie plików aplikacji podnieś wersję `?v=…` w adresach plików w `index.html` — inaczej telefony mogą przez jakiś czas używać starego `app.js` z nowym `index.html`.
 - `i18n.js` — tłumaczenia (interfejs, teksty dokumentów, szkice listu, przykłady)
 - `app.js` — logika: stan, renderowanie podglądu, zapis, import/eksport, PDF
 - `scripts/build-artifact.py` — budowanie wersji jednoplikowej

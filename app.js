@@ -1174,7 +1174,8 @@
     } catch (err) {
       busy(null);
       const code = err?.code;
-      toast(t(code === 'oldWord' ? 'importOldWord' : code === 'unsupported' ? 'importUnsupported' : 'importFail'));
+      const key = { oldWord: 'importOldWord', unsupported: 'importUnsupported', locked: 'importLocked', corrupt: 'importCorrupt' }[code] || 'importFail';
+      toast(t(key));
       return;
     }
     if (extracted.text.replace(/\s/g, '').length < 40) {

@@ -4,8 +4,13 @@
 window.CVImport = (() => {
   'use strict';
 
-  const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-  const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  // pdf.js ships with the app (vendor/, same server as the page); the CDN is
+  // only a fallback, so a blocked or unreachable CDN does not stop PDF import.
+  const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  const PDFJS_SOURCES = [
+    { worker: 'vendor/pdf.worker.min.js', lib: 'vendor/pdf.min.js' },
+    { worker: `${CDN}pdf.worker.min.js`, lib: `${CDN}pdf.min.js` },
+  ];
 
   const fail = (code) => Object.assign(new Error(code), { code });
 
@@ -118,15 +123,20 @@ window.CVImport = (() => {
   let pdfjsPromise;
   function loadPdfjs() {
     // The worker script registers itself as globalThis.pdfjsWorker, so pdf.js
-    // runs in the page; cross-origin worker files are not allowed everywhere.
-    pdfjsPromise ||= loadScript(PDFJS_WORKER_URL)
-      .then(() => loadScript(PDFJS_URL))
-      .then(() => {
-        if (!window.pdfjsLib) throw fail('load');
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
-        return window.pdfjsLib;
-      })
-      .catch((e) => { pdfjsPromise = null; throw e; });
+    // runs in the page; a separate worker file is not allowed everywhere.
+    pdfjsPromise ||= (async () => {
+      for (const src of PDFJS_SOURCES) {
+        try {
+          if (!window.pdfjsWorker) await loadScript(src.worker);
+          if (!window.pdfjsLib) await loadScript(src.lib);
+        } catch (_) { /* try the next source */ }
+        if (window.pdfjsLib && window.pdfjsWorker) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = src.worker;
+          return window.pdfjsLib;
+        }
+      }
+      throw fail('load');
+    })().catch((e) => { pdfjsPromise = null; throw e; });
     return pdfjsPromise;
   }
 
@@ -186,7 +196,12 @@ window.CVImport = (() => {
 
   async function pdfLines(buf) {
     const pdfjs = await loadPdfjs();
-    const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+    let pdf;
+    try {
+      pdf = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+    } catch (e) {
+      throw fail(e?.name === 'PasswordException' ? 'locked' : 'corrupt');
+    }
     const lines = [];
     for (let n = 1; n <= Math.min(pdf.numPages, 6); n++) {
       const page = await pdf.getPage(n);

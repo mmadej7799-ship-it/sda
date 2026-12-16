@@ -4,18 +4,27 @@
 window.CVAtsPdf = (() => {
   'use strict';
 
-  const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  // Bundled copy first, the CDN as a fallback.
+  const JSPDF_SOURCES = ['vendor/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
   const FONT_FILES = { normal: 'cvsans-regular.ttf', bold: 'cvsans-bold.ttf' };
 
   let libPromise;
+  const loadScript = (src) => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
   function loadLib() {
-    libPromise ||= new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = JSPDF_URL;
-      s.onload = () => (window.jspdf?.jsPDF ? resolve(window.jspdf.jsPDF) : reject(new Error('jsPDF missing')));
-      s.onerror = () => { libPromise = null; reject(new Error('jsPDF failed to load')); };
-      document.head.appendChild(s);
-    });
+    libPromise ||= (async () => {
+      for (const src of JSPDF_SOURCES) {
+        if (window.jspdf?.jsPDF) break;
+        try { await loadScript(src); } catch (_) { /* try the next source */ }
+      }
+      if (!window.jspdf?.jsPDF) throw new Error('jsPDF failed to load');
+      return window.jspdf.jsPDF;
+    })().catch((e) => { libPromise = null; throw e; });
     return libPromise;
   }
 

@@ -17,20 +17,21 @@ css = (root / "styles.css").read_text(encoding="utf-8")
 def inline_scripts(markup):
     """Replace every local <script src="x.js"> with the file's contents."""
     return re.sub(
-        r'<script src="([\w.-]+\.js)"></script>',
+        r'<script src="([\w.-]+\.js)(?:\?v=[\w-]+)?"></script>',
         lambda m: "<script>\n" + (root / m.group(1)).read_text(encoding="utf-8") + "</script>",
         markup,
     )
 
 
 if len(sys.argv) > 2 and sys.argv[1] == "--standalone":
-    page = html.replace('<link rel="stylesheet" href="styles.css">', f"<style>\n{css}</style>")
+    page = re.sub(r'<link rel="stylesheet" href="styles\.css(?:\?v=[\w-]+)?">', lambda _: f"<style>\n{css}</style>", html)
     page = inline_scripts(page)
     dest = pathlib.Path(sys.argv[2])
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(page, encoding="utf-8")
     # The ATS PDF loads its font from fonts/ next to the page.
-    shutil.copytree(root / "fonts", dest.parent / "fonts", dirs_exist_ok=True)
+    for folder in ("fonts", "vendor"):
+        shutil.copytree(root / folder, dest.parent / folder, dirs_exist_ok=True)
     print(dest)
     sys.exit(0)
 
