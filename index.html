@@ -6,7 +6,7 @@
   <title>Kreator CV</title>
   <meta name="claude:viewport-fit-sides" content="cover">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Source+Serif+4:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261216d">
+  <link rel="stylesheet" href="styles.css?v=20261217a">
 </head>
 <body data-view="edit" data-doc="cv">
   <!-- Visible text carries data-i18n keys (see i18n.js); data-i18n-attr="attr:key;…" translates attributes. -->
@@ -46,6 +46,18 @@
   <div id="sample-banner" class="banner" hidden>
     <p data-i18n="banner">CV i list wypełniono przykładowymi danymi. Zastąp je swoimi albo zacznij od zera.</p>
     <button type="button" id="btn-start-empty" class="btn btn-small" data-i18n="startEmpty">Zacznij od zera</button>
+  </div>
+
+  <div class="profiles" id="profiles">
+    <label class="profiles-pick"><span data-i18n="myCvs">Moje CV</span>
+      <select id="profile-select"></select>
+    </label>
+    <div class="profiles-actions">
+      <button type="button" id="profile-new" class="btn btn-small" data-i18n="cvNew">+ Nowe</button>
+      <button type="button" id="profile-copy" class="btn btn-small" data-i18n="cvCopy">Duplikuj</button>
+      <button type="button" id="profile-rename" class="btn btn-small btn-ghost" data-i18n="cvRename">Zmień nazwę</button>
+      <button type="button" id="profile-delete" class="btn btn-small btn-ghost btn-danger" data-i18n="cvDelete">Usuń</button>
+    </div>
   </div>
 
   <main class="layout">
@@ -283,6 +295,7 @@
   <div id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-text" hidden>
     <div class="dialog-box">
       <p id="dialog-text"></p>
+      <input id="dialog-input" class="dialog-input" maxlength="60" hidden>
       <div class="dialog-actions">
         <button type="button" class="btn" data-answer="no" data-i18n="cancel">Anuluj</button>
         <button type="button" class="btn btn-primary" data-answer="yes" id="dialog-ok">OK</button>
@@ -326,6 +339,17 @@
             <textarea id="ats-ad" rows="5" data-i18n-attr="placeholder:phJobAd"></textarea>
           </label>
           <div id="ats-kw-result"></div>
+        </section>
+        <section class="tailor" id="tailor">
+          <h3 data-i18n="tailorTitle">Dopasuj CV do ogłoszenia</h3>
+          <p class="hint" data-i18n="tailorIntro">Najlepiej zrób najpierw osobną wersję CV pod to ogłoszenie, żeby oryginał został bez zmian.</p>
+          <div class="tailor-actions">
+            <button type="button" id="btn-tailor-copy" class="btn btn-small" data-i18n="tailorCopy">Utwórz wersję CV pod to ogłoszenie</button>
+            <button type="button" id="btn-tailor-ai" class="btn btn-small btn-primary ai-only" data-i18n="tailorAi" hidden>Zaproponuj poprawki (AI)</button>
+          </div>
+          <p class="hint no-ai-note" id="tailor-no-ai" data-i18n="tailorNoAi">Propozycje poprawek od AI działają w wersji aplikacji na claude.ai.</p>
+          <p class="tailor-status" id="tailor-status" role="status" hidden></p>
+          <div class="tailor-list" id="tailor-list"></div>
         </section>
         <details class="ats-plain">
           <summary data-i18n="atsPreview">Tak widzi Twoje CV system ATS</summary>
@@ -421,11 +445,11 @@
     </div>
   </template>
 
-  <script src="i18n.js?v=20261216d"></script>
-  <script src="docx.js?v=20261216d"></script>
-  <script src="ats.js?v=20261216d"></script>
-  <script src="pdf-ats.js?v=20261216d"></script>
-  <script src="import.js?v=20261216d"></script>
-  <script src="app.js?v=20261216d"></script>
+  <script src="i18n.js?v=20261217a"></script>
+  <script src="docx.js?v=20261217a"></script>
+  <script src="ats.js?v=20261217a"></script>
+  <script src="pdf-ats.js?v=20261217a"></script>
+  <script src="import.js?v=20261217a"></script>
+  <script src="app.js?v=20261217a"></script>
 </body>
 </html>

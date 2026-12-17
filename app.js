@@ -129,12 +129,155 @@
   function save() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (profiles) saveProfiles();
     } catch (_) {
       if (!storageWarned) {
         storageWarned = true;
         toast(t('toastSaveFail'));
       }
     }
+  }
+
+  // ---------- Several CVs ("Moje CV") ----------
+  // The open CV stays under STORAGE_KEY exactly as before; the other versions wait
+  // under PROFILE_PREFIX + id, and LIST_KEY keeps their names and which one is open.
+  const LIST_KEY = 'cv-builder:list';
+  const PROFILE_PREFIX = 'cv-builder:cv:';
+  const canStore = (() => {
+    try {
+      localStorage.setItem('cv-builder:probe', '1');
+      localStorage.removeItem('cv-builder:probe');
+      return true;
+    } catch (_) { return false; }
+  })();
+  const memoryStore = new Map(); // used when the browser blocks storage
+  const store = {
+    get: (k) => (canStore ? localStorage.getItem(k) : memoryStore.get(k) ?? null),
+    set(k, v) {
+      if (!canStore) { memoryStore.set(k, v); return true; }
+      try { localStorage.setItem(k, v); return true; } catch (_) { return false; }
+    },
+    remove(k) { if (canStore) localStorage.removeItem(k); else memoryStore.delete(k); },
+  };
+  let profiles = null;
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  function autoName(s) {
+    const L = s.letter || {};
+    const job = [L.position, L.company].map((x) => (x || '').trim()).filter(Boolean).join(' – ');
+    return (job || s.title.trim() || s.fullName.trim()).slice(0, 60);
+  }
+  const profileLabel = (p) => p.name || p.auto || t('cvUntitled');
+  const activeProfile = () => profiles.items.find((p) => p.id === profiles.active);
+
+  function loadProfiles() {
+    let list = null;
+    try { list = JSON.parse(store.get(LIST_KEY) || 'null'); } catch (_) { list = null; }
+    const items = Array.isArray(list?.items)
+      ? list.items.filter((p) => p && typeof p.id === 'string' && p.id).map((p) => ({
+        id: p.id,
+        name: typeof p.name === 'string' ? p.name.slice(0, 60) : '',
+        auto: typeof p.auto === 'string' ? p.auto : '',
+      }))
+      : [];
+    if (!items.some((p) => p.id === list?.active)) {
+      const id = list?.active && typeof list.active === 'string' ? list.active : newId();
+      items.unshift({ id, name: '', auto: '' });
+      return { active: id, items };
+    }
+    return { active: list.active, items };
+  }
+
+  function saveProfiles() {
+    activeProfile().auto = autoName(state);
+    store.set(LIST_KEY, JSON.stringify(profiles));
+    renderProfiles();
+  }
+
+  function renderProfiles() {
+    const sel = $('#profile-select');
+    const same = sel.options.length === profiles.items.length
+      && profiles.items.every((p, i) => sel.options[i].value === p.id);
+    if (!same) {
+      sel.innerHTML = '';
+      profiles.items.forEach((p) => sel.add(new Option(profileLabel(p), p.id)));
+    } else {
+      profiles.items.forEach((p, i) => {
+        const label = profileLabel(p);
+        if (sel.options[i].text !== label) sel.options[i].text = label;
+      });
+    }
+    sel.value = profiles.active;
+    $('#profile-delete').disabled = profiles.items.length < 2;
+  }
+
+  function readProfile(id) {
+    try {
+      const raw = store.get(PROFILE_PREFIX + id);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (_) { /* corrupt: start empty */ }
+    return emptyState(state.docLang);
+  }
+
+  // Shows `next` as the open CV. The interface language is the viewer's choice,
+  // so it does not change with the CV.
+  function openState(next) {
+    state = { ...next, uiLang: state.uiLang };
+    applyLanguage();
+    fillForm();
+    save();
+    render();
+    resetTailor();
+  }
+
+  // Puts the open CV aside under its id; false when the browser storage is full.
+  function stashActive() {
+    if (store.set(PROFILE_PREFIX + profiles.active, JSON.stringify(state))) return true;
+    toast(t('cvStorageFull'));
+    renderProfiles();
+    return false;
+  }
+
+  function addProfile(next, name) {
+    if (!stashActive()) return false;
+    const id = newId();
+    profiles.items.push({ id, name: (name || '').slice(0, 60), auto: '' });
+    profiles.active = id;
+    openState(next);
+    return true;
+  }
+
+  function switchProfile(id) {
+    if (id === profiles.active || !profiles.items.some((p) => p.id === id)) return;
+    const next = readProfile(id);
+    if (!stashActive()) return;
+    store.remove(PROFILE_PREFIX + id);
+    profiles.active = id;
+    openState(next);
+    toast(t('cvOpened').replace('{name}', profileLabel(activeProfile())));
+  }
+
+  async function deleteProfile() {
+    if (profiles.items.length < 2) return;
+    const cur = activeProfile();
+    if (!(await ask(t('cvDeleteConfirm').replace('{name}', profileLabel(cur)), t('cvDelete')))) return;
+    const idx = profiles.items.indexOf(cur);
+    profiles.items.splice(idx, 1);
+    const nextP = profiles.items[Math.max(0, idx - 1)];
+    const next = readProfile(nextP.id);
+    store.remove(PROFILE_PREFIX + nextP.id);
+    profiles.active = nextP.id;
+    openState(next);
+    toast(t('cvDeleted'));
+  }
+
+  async function renameProfile() {
+    const cur = activeProfile();
+    const name = await askText(t('cvRenamePrompt'), profileLabel(cur), t('ok'));
+    if (name === null) return;
+    cur.name = name.slice(0, 60);
+    saveProfiles();
   }
 
   // ---------- Languages ----------
@@ -275,6 +418,23 @@
       document.addEventListener('keydown', onKey);
     });
   }
+
+  // Same dialog with a text field; resolves to the text, or null when cancelled.
+  function askText(message, value, okLabel) {
+    const input = $('#dialog-input');
+    input.hidden = false;
+    input.value = value;
+    const answer = ask(message, okLabel);
+    input.focus();
+    input.select();
+    return answer.then((yes) => {
+      input.hidden = true;
+      return yes ? input.value.trim() : null;
+    });
+  }
+  $('#dialog-input').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); $('#dialog-ok').click(); }
+  });
 
   // ---------- Form <-> state ----------
 
@@ -1149,6 +1309,7 @@
     kw.innerHTML = '';
     const group = (label, words, cls) => {
       if (!words.length) return;
+      const addable = cls === 'missing';
       const wrap = document.createElement('div');
       wrap.className = 'kw-group';
       const h = document.createElement('p');
@@ -1157,12 +1318,24 @@
       const chips = document.createElement('div');
       chips.className = 'kw-chips';
       words.forEach((w) => {
-        const c = document.createElement('span');
+        const c = document.createElement(addable ? 'button' : 'span');
         c.className = `kw ${cls}`;
-        c.textContent = w;
+        if (addable) {
+          c.type = 'button';
+          c.dataset.kw = w;
+          c.textContent = `+ ${w}`;
+        } else {
+          c.textContent = w;
+        }
         chips.appendChild(c);
       });
       wrap.append(h, chips);
+      if (addable) {
+        const hint = document.createElement('p');
+        hint.className = 'kw-hint';
+        hint.textContent = t('tailorKwHint');
+        wrap.appendChild(hint);
+      }
       kw.appendChild(wrap);
     };
     group(t('atsMissing'), r.keywords.missing, 'missing');
@@ -1182,6 +1355,222 @@
     atsPanel.hidden = true;
     document.body.classList.remove('panel-open');
   }
+
+  // ---------- Tailoring the CV to a job ad ----------
+
+  function addSkillFromAd(word) {
+    const key = word.toLowerCase();
+    if (!state.skills.some((s) => s.name.trim().toLowerCase() === key)) {
+      state.skills.push({ name: word, level: '3' });
+      fillForm();
+      commit();
+    }
+    renderAts();
+    toast(t('tailorAdded').replace('{word}', word));
+  }
+  $('#ats-kw-result').addEventListener('click', (ev) => {
+    const chip = ev.target.closest('[data-kw]');
+    if (chip) addSkillFromAd(chip.dataset.kw);
+  });
+
+  const tailorStatus = $('#tailor-status');
+  const setTailorStatus = (text) => { tailorStatus.textContent = text; tailorStatus.hidden = !text; };
+  function resetTailor() {
+    $('#tailor-list').innerHTML = '';
+    setTailorStatus('');
+  }
+
+  // Name for a CV version made for this ad: position and company from the letter,
+  // else the first line of the ad.
+  function adName() {
+    const L = state.letter;
+    const job = [L.position.trim(), L.company.trim()].filter(Boolean).join(' – ');
+    if (job) return job;
+    const first = L.jobAd.split('\n').map((s) => s.trim()).find(Boolean) || '';
+    return first.length > 50 ? `${first.slice(0, 48).trim()}…` : first;
+  }
+
+  $('#btn-tailor-copy').addEventListener('click', () => {
+    if (!state.letter.jobAd.trim()) {
+      toast(t('tailorNeedAd'));
+      atsAd.focus();
+      return;
+    }
+    const name = adName();
+    if (addProfile({ ...clone(state), isSample: false }, name)) {
+      renderAts();
+      toast(t('cvCopied').replace('{name}', name));
+    }
+  });
+
+  const LANG_NAMES = { pl: 'Polish', uk: 'Ukrainian', en: 'English' };
+  function tailorPrompt() {
+    const cv = {
+      title: state.title,
+      summary: state.summary,
+      experience: state.experience.map((e, index) => ({
+        index, role: e.role, company: e.company, start: e.start, end: e.end, description: e.description,
+      })),
+      education: state.education.filter(hasText).map((e) => ({ school: e.school, degree: e.degree })),
+      certificates: state.certificates.filter(hasText).map((c) => [c.name, c.issuer].filter(Boolean).join(', ')),
+      skills: state.skills.map((s) => s.name.trim()).filter(Boolean),
+      languages: state.languages.filter(hasText).map((l) => `${l.name} ${l.level}`.trim()),
+    };
+    return [
+      'You help a candidate tailor their CV to a job ad. Suggest edits; the candidate accepts or rejects each one.',
+      'Return only JSON with exactly this shape:',
+      '{"title":{"text":"","why":""},"summary":{"text":"","why":""},"experience":[{"index":0,"description":"","why":""}],"skills":[{"name":"","why":""}]}',
+      'Rules:',
+      `- CV text (title, summary, description, skill names) must be in ${LANG_NAMES[state.docLang]}. Every "why" is one short sentence in ${LANG_NAMES[state.uiLang]}.`,
+      '- Never invent facts: no new employers, duties, tools, numbers, certificates or skills that the CV does not show. Only reword, reorder and emphasise what is already in the CV, using the wording of the ad where it truthfully describes the same thing.',
+      '- title: a job title for under the name, close to the position in the ad, only if it is truthful for this candidate; otherwise empty text.',
+      '- summary: 2-4 sentences aimed at this ad, built only from facts in the CV.',
+      '- experience: only jobs whose description you would change; description = the full new list of duties and achievements, one per line, without bullet characters, the ones most relevant to the ad first. Keep every fact from the original.',
+      '- skills: at most 8 skills the ad asks for that the CV clearly shows elsewhere (in duties, education or certificates) but that are missing from the skills list.',
+      '- Leave out anything you would not change (empty text, empty arrays).',
+      '',
+      'Job ad:',
+      `"""${state.letter.jobAd.trim().slice(0, 15000)}"""`,
+      '',
+      'CV (JSON):',
+      JSON.stringify(cv),
+    ].join('\n');
+  }
+
+  const cleanLines = (text) => String(text).split('\n')
+    .map((l) => l.replace(/^\s*(?:[-•*·–▪●]|\d+[.)])\s*/, '').trim())
+    .filter(Boolean)
+    .join('\n');
+
+  // Turns the model's JSON into suggestion cards; anything malformed is dropped.
+  function tailorSuggestions(data) {
+    const out = [];
+    const str = (v) => (typeof v === 'string' ? v.trim() : '');
+    const title = str(data?.title?.text);
+    if (title && title !== state.title.trim()) {
+      out.push({ label: t('fTitle'), why: str(data.title.why), current: state.title, proposed: title, apply: () => { state.title = title; } });
+    }
+    const summary = str(data?.summary?.text);
+    if (summary && summary !== state.summary.trim()) {
+      out.push({ label: t('secSummary'), why: str(data.summary.why), current: state.summary, proposed: summary, apply: () => { state.summary = summary; } });
+    }
+    const seen = new Set();
+    (Array.isArray(data?.experience) ? data.experience : []).forEach((e) => {
+      const i = Number(e?.index);
+      const job = state.experience[i];
+      const text = cleanLines(str(e?.description));
+      if (!job || seen.has(i) || !text || text === cleanLines(job.description)) return;
+      seen.add(i);
+      const name = [job.role, job.company].map((x) => x.trim()).filter(Boolean).join(' – ');
+      out.push({
+        label: `${t('secExperience')}${name ? `: ${name}` : ''}`,
+        why: str(e.why), current: job.description, proposed: text,
+        apply: () => { job.description = text; },
+      });
+    });
+    const have = new Set(state.skills.map((s) => s.name.trim().toLowerCase()));
+    const skills = [];
+    (Array.isArray(data?.skills) ? data.skills : []).forEach((s) => {
+      const name = str(typeof s === 'string' ? s : s?.name);
+      if (name && !have.has(name.toLowerCase()) && skills.length < 8) {
+        have.add(name.toLowerCase());
+        skills.push({ name, why: str(s?.why) });
+      }
+    });
+    if (skills.length) {
+      out.push({
+        label: t('tailorSkills'),
+        why: skills.map((s) => s.why).filter(Boolean).slice(0, 2).join(' '),
+        current: '',
+        proposed: skills.map((s) => s.name).join(', '),
+        apply: () => { skills.forEach((s) => state.skills.push({ name: s.name, level: '3' })); },
+      });
+    }
+    return out;
+  }
+
+  function applySuggestions(list) {
+    list.forEach((s) => {
+      if (s.done) return;
+      s.apply();
+      s.done = true;
+      s.card.classList.add('done');
+      s.button.disabled = true;
+      s.button.textContent = `✓ ${t('tailorApplied')}`;
+    });
+    fillForm();
+    commit();
+    renderAts();
+    const all = $('#tailor-apply-all');
+    if (all && list.length && !all.disabled && $$('.tailor-card:not(.done)').length === 0) all.remove();
+  }
+
+  function renderTailor(list) {
+    const box = $('#tailor-list');
+    box.innerHTML = '';
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    list.forEach((s) => {
+      const card = el('article', 'tailor-card');
+      card.appendChild(el('strong', null, s.label));
+      if (s.why) card.appendChild(el('p', 'tailor-why', s.why));
+      card.appendChild(el('p', 'tailor-new', s.proposed));
+      if (s.current.trim()) {
+        const det = el('details');
+        det.append(el('summary', null, t('tailorNow')), el('p', null, s.current));
+        card.appendChild(det);
+      }
+      const b = el('button', 'btn btn-small', t('tailorApply'));
+      b.type = 'button';
+      b.addEventListener('click', () => applySuggestions([s]));
+      card.appendChild(b);
+      s.card = card;
+      s.button = b;
+      box.appendChild(card);
+    });
+    if (list.length > 1) {
+      const all = el('button', 'btn btn-small btn-primary', t('tailorApplyAll'));
+      all.type = 'button';
+      all.id = 'tailor-apply-all';
+      all.addEventListener('click', () => { applySuggestions(list); all.remove(); });
+      box.appendChild(all);
+    }
+  }
+
+  $('#btn-tailor-ai').addEventListener('click', async () => {
+    if (!sampleFn) return;
+    if (!state.letter.jobAd.trim()) {
+      toast(t('tailorNeedAd'));
+      atsAd.focus();
+      return;
+    }
+    if (isEmpty()) {
+      toast(t('aiNeedCv'));
+      return;
+    }
+    const btn = $('#btn-tailor-ai');
+    btn.disabled = true;
+    resetTailor();
+    setTailorStatus(t('tailorThinking'));
+    const forProfile = profiles.active;
+    try {
+      const data = await sampleFn.json(tailorPrompt(), { cache: false });
+      if (profiles.active !== forProfile) return; // the user opened another CV meanwhile
+      const list = tailorSuggestions(data);
+      renderTailor(list);
+      setTailorStatus(t(list.length ? 'tailorReady' : 'tailorNone'));
+    } catch (err) {
+      const messages = { not_granted: t('aiNotGranted'), rate_limited: t('aiRateLimited') };
+      setTailorStatus(messages[err?.code] || t('tailorFail'));
+      if (['not_granted', 'sampling_disabled', 'capability_disabled', 'capability_removed', 'not_declared'].includes(err?.code)) hideAi();
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   // ---------- Loading a CV from a PDF / Word file ----------
 
@@ -1452,11 +1841,15 @@
   let aiAbort = null;
   const aiStatus = $('#ai-status');
   const setAiStatus = (text) => { aiStatus.textContent = text; aiStatus.hidden = !text; };
-  const hideAi = () => { $$('.ai-only').forEach((el) => { el.hidden = true; }); };
+  const hideAi = () => {
+    $$('.ai-only').forEach((el) => { el.hidden = true; });
+    document.body.classList.remove('has-ai');
+  };
 
   samplePromise.then((fn) => {
     sampleFn = fn;
     if (fn) $$('.ai-only').forEach((el) => { el.hidden = false; });
+    document.body.classList.toggle('has-ai', !!fn);
   });
 
   $('#btn-ai').addEventListener('click', async () => {
@@ -1571,6 +1964,24 @@
     }
   });
 
+  $('#profile-select').addEventListener('change', (ev) => switchProfile(ev.target.value));
+  $('#profile-new').addEventListener('click', () => {
+    const look = {
+      template: state.template, accent: state.accent, skillBars: state.skillBars, justify: state.justify,
+    };
+    if (addProfile({ ...emptyState(state.docLang), ...look }, '')) {
+      setView('edit');
+      $('#editor details.card').open = true;
+      toast(t('cvCreated'));
+    }
+  });
+  $('#profile-copy').addEventListener('click', () => {
+    const name = `${profileLabel(activeProfile())} (${t('cvCopySuffix')})`;
+    if (addProfile({ ...clone(state), isSample: false }, name)) toast(t('cvCopied').replace('{name}', name));
+  });
+  $('#profile-rename').addEventListener('click', renameProfile);
+  $('#profile-delete').addEventListener('click', deleteProfile);
+
   $('#btn-pdf').addEventListener('click', exportPdf);
   $('#f-justify').addEventListener('change', (ev) => {
     state.justify = ev.target.checked;
@@ -1620,9 +2031,12 @@
   // First visit opens with clearly marked sample data, so the tool shows what it does.
   // The first visit picks the phone's or browser's language.
   state = load() || sampleState(detectLang());
+  profiles = loadProfiles();
+  activeProfile().auto = autoName(state);
   applyLanguage();
   fillForm();
   render();
+  renderProfiles();
   // Fixed title: document.title contains the user's name, which must not leave the device.
   track(location.pathname, 'CV builder');
 })();

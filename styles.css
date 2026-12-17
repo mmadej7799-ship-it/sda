@@ -205,6 +205,25 @@ body[data-doc="letter"] [data-doc="cv"] { display: none !important; }
 }
 .banner p { margin: 0; min-width: 0; }
 
+/* ---------- My CVs (several saved versions) ---------- */
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-block: 10px;
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.profiles-pick { display: flex; flex-direction: row; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; max-width: 460px; font-size: .9rem; font-weight: 700; color: var(--fg); }
+.profiles-pick span { flex: none; }
+.profiles-pick select { flex: 1; min-width: 0; width: auto; background: var(--surface-2); }
+.profiles-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.profiles-actions .btn[disabled] { opacity: .45; cursor: default; }
+.dialog-input { width: 100%; margin: -6px 0 18px; }
+
 /* ---------- Layout ---------- */
 .layout {
   display: grid;
@@ -853,6 +872,25 @@ body.panel-open { overflow: hidden; }
 .kw { padding: 3px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600; border: 1px solid var(--line); }
 .kw.found { color: var(--ok); border-color: var(--ok); }
 .kw.missing { color: var(--danger); border-color: var(--danger); }
+button.kw.missing { cursor: pointer; background: var(--surface); font: inherit; font-size: .82rem; font-weight: 600; }
+button.kw.missing:hover { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
+.kw-hint { margin: 8px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.4; }
+.tailor { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.tailor h3 { margin: 0; font-size: 1rem; }
+.tailor .hint { margin: 0; }
+.tailor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body.has-ai .no-ai-note { display: none; }
+.tailor-status { margin: 0; font-size: .88rem; color: var(--fg); }
+.tailor-list { display: flex; flex-direction: column; gap: 10px; }
+.tailor-list:empty { display: none; }
+.tailor-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 10px; background: var(--surface-2); }
+.tailor-card.done { border-left-color: var(--ok); opacity: .75; }
+.tailor-card strong { font-size: .92rem; }
+.tailor-why { margin: 0; font-size: .82rem; color: var(--muted); line-height: 1.4; }
+.tailor-new { margin: 0; font-size: .88rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.tailor-card details summary { font-size: .8rem; color: var(--muted); cursor: pointer; }
+.tailor-card details p { margin: 4px 0 0; font-size: .82rem; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+.tailor-card .btn { align-self: flex-start; }
 .ats-plain { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .ats-plain summary { padding: 12px 14px; font-weight: 700; cursor: pointer; }
 .ats-plain pre {
@@ -907,7 +945,8 @@ body.panel-open { overflow: hidden; }
 @media (max-width: 900px) {
   .layout { display: block; padding-block: 12px calc(84px + env(safe-area-inset-bottom, 0px)); }
   body[data-view="edit"] .pane-preview,
-  body[data-view="preview"] .pane-edit { display: none; }
+  body[data-view="preview"] .pane-edit,
+  body[data-view="preview"] .profiles { display: none; }
   .pane-preview { position: static; }
 
 
@@ -992,7 +1031,7 @@ body.panel-open { overflow: hidden; }
 @page { size: A4; margin: 0; }
 @media print {
   body { background: #ffffff; }
-  body::before, .topbar, .banner, .pane-edit, .look, .tabbar, .toast, .dialog, .busy, .panel { display: none !important; }
+  body::before, .topbar, .banner, .profiles, .pane-edit, .look, .tabbar, .toast, .dialog, .busy, .panel { display: none !important; }
   .layout { display: block !important; padding: 0 !important; max-width: none; }
   .pane-preview { display: block !important; position: static; }
   .paper-wrap { overflow: visible; height: auto !important; }
